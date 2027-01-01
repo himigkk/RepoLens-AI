@@ -541,6 +541,7 @@ def python_findings(path: str, content: str):
     if not path.endswith('.py'): return []
     try: tree = ast.parse(content)
     except SyntaxError as e: return [{'path':path,'line':e.lineno or 1,'severity':'error','message':f'Syntax error: {e.msg}'}]
+    except (ValueError, RecursionError): return [{'path':path,'line':1,'severity':'warning','message':'Python source could not be parsed within analyzer limits.'}]
     findings = []
     for node in ast.walk(tree):
         message = None

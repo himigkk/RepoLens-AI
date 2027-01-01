@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1
+- Evidence-first demo: a model-free search appears on the first click.
+- English/Russian UI, remembered workspace, collapsible file tree and keyboard file finder.
+- Python declaration finder; source-range navigation, bounded large-file viewer, copy references.
+- Explicit loopback default-port model discovery, no prompts or model downloads.
+- Inline citation navigation, revision guards, history opt-in.
+- Model-free static-review CLI and Markdown report/reference exports for maintainer workflows.
+- Expanded automated tests, feedback template, contributor and release guidance.
+
 ## 0.2.0
 
 Evidence Search and Trust update.

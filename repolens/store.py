@@ -7,12 +7,12 @@ import re
 import sqlite3
 import struct
 import uuid
-from collections import Counter
 from contextlib import contextmanager
 from pathlib import Path
 
-from .evidence import source_chunks
-from .indexer import bounded, python_findings
+from .evidence import source_chunks, python_symbols
+from .indexer import bounded
+from .review import summarize
 from .privacy import contains_secret
 
 STOP_WORDS = set('a an the and or of in on for to from it is are be was were what which how does do can could should would please according answer cite number sentence source code repository project file about explain describe where when why this that these those your me i as by with и в на из для о об как что где почему какой какая какие это этот эта по с у за к про можно ли'.split())
@@ -193,6 +193,21 @@ class Store:
             row = db.execute('SELECT path,content,lines FROM files WHERE project_id=? AND path=?', (pid, path)).fetchone()
             return dict(row) if row else None
 
+    def symbols(self, pid, query, limit=100):
+        """Python declarations from the screened snapshot, never the live filesystem."""
+        matches = []
+        needle = query.casefold()
+        with self.connect() as db:
+            rows = db.execute("SELECT path,content FROM files WHERE project_id=? AND lower(path) LIKE '%.py' ORDER BY path", (pid,))
+            for row in rows:
+                for start, end, name in python_symbols(row['path'], row['content']):
+                    if needle not in name.casefold():
+                        continue
+                    matches.append({'path': row['path'], 'name': name, 'start': start, 'end': end})
+                    if len(matches) > limit:
+                        return {'symbols': matches[:limit], 'truncated': True}
+        return {'symbols': matches, 'truncated': False}
+
     def remove(self, pid):
         with self.connect() as db:
             db.execute('BEGIN IMMEDIATE')
@@ -303,16 +318,11 @@ class Store:
             return [chunks[key] for score, key in scored[:limit] if score > 0]
 
     def report(self, pid):
+        # Read one consistent SQLite snapshot, keeping report details bounded.
         with self.connect() as db:
-            rows = db.execute('SELECT path,content,lines FROM files WHERE project_id=? ORDER BY path', (pid,)).fetchall()
-        counts = Counter(Path(r['path']).suffix.lower() or '(no extension)' for r in rows)
-        folders = Counter(r['path'].split('/')[0] if '/' in r['path'] else '(root)' for r in rows)
-        findings = []
-        for r in rows:
-            findings.extend(python_findings(r['path'], r['content']))
+            rows = db.execute('SELECT path,content FROM files WHERE project_id=? ORDER BY path', (pid,))
+            report = summarize((r['path'], r['content']) for r in rows)
         project = self.project(pid) or {}
-        return {'files': len(rows), 'lines': sum(r['lines'] for r in rows),
-                'languages': dict(counts.most_common()), 'folders': dict(folders.most_common()),
-                'findings': findings[:250], 'findings_total': len(findings),
-                'excluded_count': project.get('excluded_count', 0), 'excluded': project.get('excluded', []),
-                'warnings': project.get('warnings', []), 'needs_reindex': project.get('needs_reindex', False)}
+        return {**report, 'excluded_count': project.get('excluded_count', 0),
+                'excluded': project.get('excluded', []), 'warnings': project.get('warnings', []),
+                'needs_reindex': project.get('needs_reindex', False)}

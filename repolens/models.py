@@ -4,6 +4,8 @@ from __future__ import annotations
 import json
 import math
 import re
+import time
+from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urlsplit
 
 import httpx
@@ -43,23 +45,54 @@ def validate_model(provider: str, endpoint: str, model: str) -> tuple[str, str, 
     return provider, base, model
 
 
-def model_list(provider, endpoint):
+def model_list(provider, endpoint, timeout=8):
     base = validated_endpoint(endpoint)
     if provider not in {'ollama', 'openai'}:
         raise ValueError('Unsupported local model provider.')
     suffix = '/api/tags' if provider == 'ollama' else '/v1/models'
-    with httpx.Client(timeout=8, trust_env=False, follow_redirects=False) as client:
-        r = client.get(base + suffix)
-        r.raise_for_status()
-        data = r.json()
+    with httpx.Client(timeout=timeout, trust_env=False, follow_redirects=False) as client:
+        deadline = time.monotonic() + timeout + 1
+        with client.stream('GET', base + suffix) as r:
+            r.raise_for_status()
+            raw = bytearray()
+            for block in r.iter_bytes():
+                if time.monotonic() > deadline:
+                    raise ValueError('Local model list took too long.')
+                if len(raw) + len(block) > 1024 * 1024:
+                    raise ValueError('Local model list exceeds the size limit.')
+                raw.extend(block)
+        data = json.loads(raw)
     if not isinstance(data, dict):
         raise ValueError('Local model server returned an invalid model list.')
     field = 'models' if provider == 'ollama' else 'data'
     identifier = 'name' if provider == 'ollama' else 'id'
-    records = data.get(field, [])
+    records = data.get(field)
     if not isinstance(records, list):
         raise ValueError('Local model server returned an invalid model list.')
-    return [record[identifier] for record in records if isinstance(record,dict) and isinstance(record.get(identifier),str) and not is_cloud_model(record[identifier])]
+    return list(dict.fromkeys(
+        record[identifier] for record in records
+        if isinstance(record, dict) and isinstance(record.get(identifier), str)
+        and 0 < len(record[identifier].strip()) <= 256
+        and not any(ord(c) < 32 for c in record[identifier])
+        and not is_cloud_model(record[identifier])
+    ))[:200]
+
+
+def discover_local():
+    """Explicit, fixed loopback probes. No repo data, downloads or generation."""
+    targets = [
+        ('ollama', 'http://127.0.0.1:11434'),
+        ('openai', 'http://127.0.0.1:1234/v1'),
+    ]
+    def probe(target):
+        provider, endpoint = target
+        try:
+            names = model_list(provider, endpoint, timeout=2)
+        except (ValueError, httpx.HTTPError, OSError):
+            return {'provider': provider, 'endpoint': endpoint, 'reachable': False, 'models': []}
+        return {'provider': provider, 'endpoint': endpoint, 'reachable': True, 'models': names}
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        return list(pool.map(probe, targets))
 
 
 def _chat_params(provider, endpoint, model, messages, stream):

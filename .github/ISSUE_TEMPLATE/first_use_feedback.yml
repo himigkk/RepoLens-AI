@@ -1,0 +1,31 @@
+name: First-use feedback
+description: Help improve the workflow with a real test
+title: "[Feedback]: "
+body:
+  - type: input
+    id: environment
+    attributes:
+      label: OS, RepoLens version, Python and browser
+      description: Include the local model/server only if you used one.
+    validations:
+      required: true
+  - type: textarea
+    id: workflow
+    attributes:
+      label: Which workflows did you actually try?
+      description: Demo, source navigation, model-free review, import, or optional local inference.
+    validations:
+      required: true
+  - type: textarea
+    id: friction
+    attributes:
+      label: What was confusing or difficult?
+      description: Expected behavior, actual result and steps. Synthetic examples only; no private code, database or credentials.
+    validations:
+      required: true
+  - type: textarea
+    id: useful
+    attributes:
+      label: What would make RepoLens useful again for your work?
+    validations:
+      required: false

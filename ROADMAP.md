@@ -17,8 +17,15 @@
 - Search without a chat model, model settings and progress/cancel UX
 - Updated tests and documentation
 
+## v0.2.1 — Evidence Workspace & Maintainer Review
+- [x] One-click demo evidence, English/Russian interface and file/symbol navigation
+- [x] Explicit model discovery, clickable citation IDs and snapshot revision checks
+- [x] Source range/reference copy and bounded line navigation
+- [x] Optional conversation history and model-free CLI/export workflows
+- [x] Tester guide, maintainer workflow and release checks
+
 ## Proposed next releases
-- Better symbol resolution and dependency maps for Python and TypeScript
+- v0.3: source-linked dependency and symbol maps for Python and TypeScript, distinguish resolved edges from candidates
 - Impact Preview across snapshots, candidate affected components and tests
 - Read-only local MCP server, exportable architecture diagrams
 - Universal install process and accessibility improvement, more languages

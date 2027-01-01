@@ -1,49 +1,90 @@
-# Verification — v0.2.0
+# Verification — v0.2.1 release candidate
 
-Test environment: Linux x86_64, Python 3.12, Node.js 24, 2027-01-01. These tests were performed on the release candidate before public publication. See GitHub Actions for subsequent CI results.
+Test environment: Linux x86_64, Python 3.12, Node.js 24, 2027-01-01. The
+results below are from local candidate testing; CI for the new release must
+still run on Windows, Linux and macOS before public release.
 
 | Check | Result |
 |---|---|
-| Fresh backend dependency install and TypeScript/Vite production frontend build | Pass |
-| Backend suite (29 automated tests: 8 regression + 11 privacy + 10 evidence/semantic tests) | Pass |
-| Original Chromium smoke test using mock local inference | Pass |
-| New Chromium smoke integration: privacy preflight, search without inference, explicit semantic indexing, Russian query, selected excerpts, streaming, invalid citation warning, theme | Pass |
-| Additional mocked UI scenarios, including cancellation/rebuild and reindex | Pass |
-| Actual public GitHub import (octocat/Hello-World), after new privacy policy | Pass |
-| Actual Qwen3-Embedding-0.6B Q8_0 and Qwen2.5-Coder-0.5B Q4_K_M on CPU through local llama.cpp OpenAI-compatible endpoints | Pass (local technical smoke) |
-| v0.1 database migration: old rows removed and project flagged for reindex | Pass with synthetic old database |
-| New Windows/macOS CI | See GitHub Actions for final matrix results; initial Windows run exposed platform-specific test-fixture errors, corrected before final release |
-| User's own installed hardware / 35B Qwen / actual Ollama / LM Studio process | Not available in cloud test; validate on user computer |
+| Backend unit/integration suite (41: previous 29 + 12 new workspace, review and packaging tests) | Pass |
+| TypeScript/Vite production frontend build | Pass |
+| Original Chromium smoke test | Pass |
+| v0.2 Chromium privacy/semantic search integration | Pass |
+| v0.2.1 Chromium UX and maintainer workflow integration | Pass |
+| Real loopback Qwen2.5-Coder-0.5B Instruct Q4_K_M via llama.cpp b13880 | Pass for detection, selected-context streamed response, citation and line viewer |
+| CLI review and export | Pass on bundled demo and synthetic fixtures |
+| Release ZIP fresh extracted installation and second startup with PIP_NO_INDEX=1 | Pass on Linux |
+| Package build reproducibility and ZIP integrity | Pass (repeat build of identical inputs) |
+| Actual user's GPU/35B Qwen, Windows/macOS for this candidate | Not yet verified |
 
-## Real local model results
+## Workspace integration
 
-An isolated synthetic repository with two eligible Python files and an ignored configuration plus notes was previewed and imported. The code contained a statement that would raise an error if executed; ingestion succeeded because it only read text. Privacy report returned eligible/excluded paths and reasons without secret values. A local Qwen3-Embedding model built five excerpt vectors; the Russian question «Где добавляются задачи в хранилище?» ranked the relevant TaskStorage.add excerpt first. Real local Qwen2.5-Coder chat then answered using only the explicitly selected public.py excerpts, with valid citation identifiers. A second request emitted source, multiple token-delta and done events. After reindexing changed code, the previous stale evidence selection returned HTTP 409.
+The new browser test uses a mock local model endpoint for reproducibility.
+A clean workspace produced actual demo source evidence with one click
+(0.85 seconds measured in one local automated run), then opened the exact
+source range with a second click. This is not a user research study or a
+promised latency on other computers. The tests also exercised:
 
-The generated answer is not guaranteed accurate; one correct answer and the existence of valid citation IDs do not measure semantic answer accuracy. The downloaded engine and weights are not included in the release archive and do not become mandatory dependencies.
+- Copying source ranges; Ctrl+K file filtering; exact Python declaration ranges.
+- Explicit default-port discovery without model calls before the user initiates
+  it; cloud-marked model IDs excluded.
+- Inline valid IDs open the matching evidence; invalid IDs are non-clickable.
+- Previous-message transmission defaults to off and is explicitly opt-in.
+- A reindex in a second session makes old source links return HTTP 409.
+- Review Markdown and selected-evidence reference downloads omit raw source.
+- Nested folder tree, large-file line jump/window of at most 350 lines, Russian
+  and English UI persistence, narrow-screen source panel, and no page errors
+  in tested workflows.
 
-## Automated privacy/evidence cases
+## Real model technical smoke
 
-Tests include nested ignore policies, safe negation and mandatory protected paths, token-shaped filename masking, common credential detection and exclusion before SQLite and prompts, archive traversal and collision checks, oversized/unreadable ignore policy, symlink/reparse paths, URL/model restrictions, nonfinite or zero vector rejection, cache invalidation, cancelling an in-flight batch, old index migration, stale preview and source keys, exact selected ranges, streaming and evidence/citation validation. Browser tests intentionally use mock inference servers for reproducibility.
+A local llama.cpp b13880 server ran Qwen2.5-Coder-0.5B-Instruct Q4_K_M
+on CPU (4 threads) at loopback port 1234. The actual model was discovered from
+its model API. The browser selected only demo/store.py, lines 13–16, and asked
+how TaskStore.add stores a new task. It streamed this answer:
 
-## Retrieval evaluation on final candidate
+> TaskStore.add stores a new task by creating a new Task object and adding it
+> to the tasks dictionary. This is done in the store.py file, line 13-16.
+> The source number is [1].
 
-A real end-to-end semantic retrieval evaluation ran through the candidate FastAPI app against the actual public v0.1.0 release archive (30 accepted files, 7 exclusions, 127 source-aware chunks). It used the same 16 Russian questions with fixed target source-line ranges from the earlier research. Qwen3-Embedding-0.6B Q8_0 ran locally on CPU (llama.cpp b13880, 4 threads).
+The supplied source was store.py:13–16. Citation [1] opened those highlighted
+lines, and the answer's description matches the actual demo code. One test
+took about 9 seconds from send to source inspection on this machine.
+The [screenshot](screenshots/evidence-chat.png) was captured during that actual
+browser run. A single correct answer is not a general answer-accuracy result.
+Weights and the engine are not bundled or required.
 
-| Actual v0.2 mode | Hit@1 | Hit@5 | Hit@10 |
-|---|---:|---:|---:|
-| Text retrieval, Russian queries | 0/16 | 0/16 | 0/16 |
-| Semantic retrieval, same queries | 8/16 | 12/16 | 14/16 |
+## Maintainer CLI
 
-Lexical snapshot indexing plus the 16 lexical queries took approximately 0.36 s in this environment. Cold embedding indexing took 376.03 s (about 6m16s); the 16 semantic queries together took 12.46 s. A large CPU-only first build is visibly slower than lexical indexing; the background cache is therefore important. The test corpus is small and hand-labelled, the source locations are known beforehand, and this result measures retrieval of target lines rather than answer correctness.
+The no-server CLI on the bundled TaskFlow demo reported 3 eligible files,
+41 lines and one intentional mutable-default warning (service.py:15), with
+zero errors. The test suite checks privacy screening, no database creation,
+exit thresholds, capped findings, safe Markdown, source revisions, and
+repeatable clean packaging. The app does not execute the repository.
 
-Reproducible gold data and the API benchmark runner are in [benchmarks](../benchmarks/README.md); per-question measured results are in [v02-real-results.json](../benchmarks/v02-real-results.json). The earlier prototype was 12/16 Hit@10 on the local RepoLens checkout; the actual v0.2 result on the release artifact is 14/16. This is an exploratory comparison, not a standardized benchmark.
+## Release artifact
 
-A source-only ZIP plus prebuilt frontend was also extracted into a fresh temporary directory and the health endpoint, UI HTML and demo import verified with the installed backend dependencies. No model weights, user indices, virtual environment, or node_modules are bundled.
+The source+prebuilt-UI ZIP was extracted into a clean directory, launched
+with its own newly created virtual environment and freshly installed pinned
+Python dependencies. Health, UI HTML, actual demo import, exact search
+result store.py:13–16, review export and CLI output all passed. A second
+launcher start with PIP_NO_INDEX=1 also passed (no package index needed).
+The first launch took about 21 seconds in this test environment and the
+second about 2.5 seconds, not general performance guarantees. This verifies
+Linux startup; Windows/macOS CI for this candidate is still pending.
 
-## Cross-platform test-fixture corrections
+## Prior evidence
 
-The first Windows CI run exposed newline normalization and ZIP member-name normalization in test fixtures, and SQLite test connections that were committed but not explicitly closed. Fixtures now write exact UTF-8 bytes and preserve malformed ZIP member names, and test connections are explicitly closed. All 29 tests passed again locally. The CI matrix now runs all operating-system jobs even if one fails.
+The earlier [v0.2.0 verification and retrieval pilot](VERIFICATION_v020.md)
+contains the real Qwen3 embedding results and cross-platform fixture fixes.
+The v0.2.0 GitHub Actions run 53188343464 passed all eight jobs. The earlier
+retrieval evaluation is not claimed to have been rerun for v0.2.1. The focus
+of this candidate is navigation, evidence UX and model-free maintenance.
 
-## Remaining limitations
+## Remaining limits
 
-Private user hardware, live Ollama and LM Studio processes, Windows/macOS on this candidate, broad retrieval/answer quality, scale beyond quotas and independently audited security were not verified. Do not equate public source availability with permission to execute a repository, or a valid citation with a verified answer.
+No independent users or adoption are asserted by these tests. The native
+folder picker remains a manual path input with help for Windows/macOS/Linux.
+The symbol finder handles Python declarations only, the static review is
+heuristic, and some server diagnostics/exports remain in English. No secret
+screening or citation validation guarantees complete security or correctness.

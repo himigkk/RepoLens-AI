@@ -12,3 +12,5 @@ Please report a reproducible problem or propose an improvement before large chan
 - Update both READMEs when changing setup or user-visible behavior.
 
 Keep PRs focused. Explain why the change is needed, how it was verified, and known limitations. Be respectful and constructive.
+
+See [maintainer workflow](docs/MAINTAINERS.md), [tester guide](docs/TESTER_GUIDE.md) and [repository instructions](AGENTS.md). Use the model-free review CLI on synthetic fixtures for reproducible reports. Review generated patches and reports before publishing. See [community expectations](CODE_OF_CONDUCT.md).

@@ -20,4 +20,8 @@ Retrieved sources are numbered and separately returned as authoritative ranges f
 
 The backend is not an autonomous agent. There is no shell/command execution path for a chat model, and the original repository is never built or imported as executable modules. Browser origin and host guards and loopback endpoint restrictions are defense in depth: the local OS and the configured inference server remain trusted. The SQLite database is unencrypted. v0.2 uses a separate default database to avoid modifying old indices. If an old database is explicitly selected, migration clears old indexed source rows and flags projects for reindexing. Removal is not physical disk erasure.
 
-The public v0.1.0 release remains available; this document describes v0.2.0.
+The v0.2.1 workspace builds on the same v0.2 index schema. Python declarations are parsed from the screened SQLite snapshot; query results are bounded and carry the snapshot revision. The source viewer renders at most 350 lines at a time and can jump to any indexed line. It does not read the live source path. Chat, file and export calls reject a requested stale revision. Earlier chat messages are not re-sent unless enabled.
+
+The maintainer CLI uses the read-only, bounded importer and the same deterministic AST review summary as the GUI. It does not create an index, call a model or execute analyzed code. Both review and evidence exports omit raw snippets and excluded paths. UI language strings are separate from source and model output. Default-port discovery is user-initiated and probes two fixed model-list endpoints, not arbitrary services or external hosts.
+
+The public v0.1.0 and v0.2.0 releases remain available.

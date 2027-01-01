@@ -6,17 +6,17 @@ export type IndexedFile={path:string;lines:number};
 export type FullFile=IndexedFile&{content:string};
 export type Excluded={path:string;reason:string};
 export type PrivacyReport={excluded_count?:number;excluded?:Excluded[];warnings?:string[]};
-export type Project=PrivacyReport&{id:number;name:string;kind:ProjectKind;source:string;file_count:number;needs_reindex?:boolean};
+export type Project=PrivacyReport&{id:number;name:string;kind:ProjectKind;source:string;file_count:number;revision?:string;needs_reindex?:boolean};
 export type Preview=PrivacyReport&{file_count:number;files:IndexedFile[];preview_key:string};
 export type Source={id:number;path:string;start:number;end:number;excerpt?:string;key?:string};
 export type Strategy='lexical'|'semantic'|'hybrid'|'selected'|'none';
 export type CitationStatus='valid'|'invalid'|'none';
-export type SearchResult={sources:Source[];strategy:Strategy;warning?:string};
+export type SearchResult={sources:Source[];strategy:Strategy;warning?:string;revision?:string};
 export type EmbeddingStatus={state:'idle'|'building'|'ready'|'error'|'cancelled';done:number;total:number;model?:string;error?:string};
 export type HistoryEntry={role:'user'|'assistant';content:string};
-export type ChatResult={answer:string;sources:Source[];invalid_citations?:number[];citation_status?:CitationStatus;strategy?:Strategy;warning?:string};
+export type ChatResult={answer:string;sources:Source[];invalid_citations?:number[];citation_status?:CitationStatus;strategy?:Strategy;warning?:string;revision?:string};
 export type ChatEvent=
-  |{type:'sources';sources:Source[];strategy:Strategy;warning?:string}
+  |{type:'sources';sources:Source[];strategy:Strategy;warning?:string;revision?:string}
   |{type:'delta';text:string}
   |{type:'done';invalid_citations?:number[];citation_status?:CitationStatus}
   |{type:'error';detail:string};
@@ -48,7 +48,7 @@ export async function chatStream(pid:number,body:unknown,signal:AbortSignal,onEv
   const response=await fetch('/api/projects/'+pid+'/chat/stream',options('POST',body,signal));
   if(response.status===404||response.status===405){
     const r=await api<ChatResult>('/projects/'+pid+'/chat','POST',body,signal);
-    onEvent({type:'sources',sources:r.sources,strategy:r.strategy||'lexical',warning:r.warning});
+    onEvent({type:'sources',sources:r.sources,strategy:r.strategy||'lexical',warning:r.warning,revision:r.revision});
     onEvent({type:'delta',text:r.answer});
     onEvent({type:'done',invalid_citations:r.invalid_citations,citation_status:r.citation_status});
     return;
@@ -56,7 +56,7 @@ export async function chatStream(pid:number,body:unknown,signal:AbortSignal,onEv
   if(!response.ok)throw await errorFor(response);
   if(response.headers.get('content-type')?.includes('application/json')){
     const r=await response.json() as ChatResult;
-    onEvent({type:'sources',sources:r.sources,strategy:r.strategy||'lexical',warning:r.warning});
+    onEvent({type:'sources',sources:r.sources,strategy:r.strategy||'lexical',warning:r.warning,revision:r.revision});
     onEvent({type:'delta',text:r.answer});
     onEvent({type:'done',invalid_citations:r.invalid_citations,citation_status:r.citation_status});
     return;

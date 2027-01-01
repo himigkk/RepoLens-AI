@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Literal
 
 import httpx
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -22,6 +22,7 @@ from .embeddings import EmbeddingJobs, config_for, search_rows
 from .evidence import budget_sources, citation_validation, numbered_evidence
 from .indexer import bounded, github_files, github_slug, local_files
 from .privacy import contains_secret
+from .review import markdown_report
 from .store import Store
 
 Kind = Literal['local', 'github', 'demo']
@@ -66,6 +67,7 @@ class ChatRequest(ModelConfig):
     embedding: ModelConfig | None = None
     history: list[HistoryTurn] = Field(default_factory=list, max_length=6)
     selected_keys: list[str] | None = Field(default=None, max_length=10)
+    revision: str | None = Field(default=None, max_length=64)
 
 
 def _report():
@@ -171,6 +173,9 @@ def create_app(db_path: Path | None = None):
         if contains_secret(source):
             raise ValueError('The selected path appears to contain credential-like text. Choose another directory.')
         path = Path(source).expanduser()
+        # Windows Explorer's Copy as path often adds a pair of double quotes.
+        if not path.is_absolute() and len(source) >= 2 and source[0] == source[-1] == '"':
+            path = Path(source[1:-1]).expanduser()
         if not path.is_absolute():
             raise ValueError('Enter an absolute directory path.')
         path = path.resolve(strict=True)
@@ -257,17 +262,47 @@ def create_app(db_path: Path | None = None):
         return store().files(pid)
 
     @app.get('/api/projects/{pid}/file')
-    def file(pid: int, path: str):
-        project(pid, ready=True)
+    def file(pid: int, path: str, revision: str | None = Query(default=None, max_length=64)):
+        p = project(pid, ready=True)
+        if revision is not None and revision != p['revision']:
+            raise HTTPException(409, 'Project index changed. Search again.')
         f = store().file(pid, path)
+        if store().revision(pid) != p['revision']:
+            raise HTTPException(409, 'Project index changed. Search again.')
         if not f:
             raise HTTPException(404, 'File not indexed.')
         return f
 
     @app.get('/api/projects/{pid}/report')
     def report(pid: int):
-        project(pid, ready=True)
-        return store().report(pid)
+        p = project(pid, ready=True)
+        result = store().report(pid)
+        if store().revision(pid) != p['revision']:
+            raise HTTPException(409, 'Project index changed. Search again.')
+        return {**result, 'revision': p['revision']}
+
+    @app.get('/api/projects/{pid}/review-export')
+    def export_review(pid: int, revision: str | None = Query(default=None, max_length=64)):
+        p = project(pid, ready=True)
+        if revision is not None and revision != p['revision']:
+            raise HTTPException(409, 'Project index changed. Search again.')
+        result = store().report(pid)
+        if store().revision(pid) != p['revision']:
+            raise HTTPException(409, 'Project index changed. Search again.')
+        return {'markdown': markdown_report(result, p['revision']), 'revision': p['revision']}
+
+
+    @app.get('/api/projects/{pid}/symbols')
+    def symbols(pid: int, query: str = Query(default='', max_length=128)):
+        p = project(pid, ready=True)
+        result = store().symbols(pid, query.strip())
+        if store().revision(pid) != p['revision']:
+            raise HTTPException(409, 'Project index changed. Search again.')
+        return {**result, 'revision': p['revision']}
+
+    @app.post('/api/models/discover')
+    def discover_models():
+        return {'servers': models.discover_local()}
 
     @app.post('/api/models')
     def list_models(r: ModelConfig):
@@ -323,6 +358,8 @@ def create_app(db_path: Path | None = None):
     def prepare_chat(pid, r):
         p = project(pid, ready=True)
         question = _query(r.question)
+        if r.revision is not None and r.revision != p['revision']:
+            raise HTTPException(409, 'Project index changed. Search again.')
         # Reject invalid/outside model configurations even on no-hit queries.
         models.validate_model(r.provider, r.endpoint, r.model)
         embedding = _embedding_config(r.embedding)
@@ -342,7 +379,7 @@ def create_app(db_path: Path | None = None):
         if store().revision(pid) != p['revision']:
             raise HTTPException(409, 'Project index changed. Search again.')
         if not sources:
-            return None, [], 'none', warning or 'No source evidence. No model request was sent.'
+            return None, [], 'none', warning or 'No source evidence. No model request was sent.', p['revision']
         instruction = {
             'chat':'Answer the question.',
             'architecture':'Describe modules, dependencies, entry points and data flow; distinguish observations from inferences.',
@@ -364,16 +401,18 @@ def create_app(db_path: Path | None = None):
         messages = [{'role':'system','content':system}] + _bounded_history(r.history) + [{'role':'user','content':user}]
         if warning:
             warning = str(warning)
-        return messages, sources, strategy, warning
+        if store().revision(pid) != p['revision']:
+            raise HTTPException(409, 'Project index changed. Search again.')
+        return messages, sources, strategy, warning, p['revision']
 
     @app.post('/api/projects/{pid}/chat')
     def chat(pid: int, r: ChatRequest):
         try:
-            messages, sources, strategy, warning = prepare_chat(pid, r)
+            messages, sources, strategy, warning, revision = prepare_chat(pid, r)
             answer = models.generate(r.provider, r.endpoint, r.model, messages) if messages else _no_evidence(r.question)
             if not isinstance(answer, str):
                 raise HTTPException(502, 'Model returned an invalid response.')
-            result = {'answer':answer,'sources':sources,'strategy':strategy,**citation_validation(answer,sources)}
+            result = {'answer':answer,'sources':sources,'strategy':strategy,'revision':revision,**citation_validation(answer,sources)}
             if warning:
                 result['warning'] = warning
             return result
@@ -383,7 +422,7 @@ def create_app(db_path: Path | None = None):
     @app.post('/api/projects/{pid}/chat/stream')
     def chat_stream(pid:int, r:ChatRequest):
         try:
-            messages,sources,strategy,warning = prepare_chat(pid,r)
+            messages,sources,strategy,warning,revision = prepare_chat(pid,r)
         except (ValueError,httpx.HTTPError,KeyError,IndexError,TypeError,sqlite3.Error) as e:
             raise error(e)
 
@@ -391,7 +430,7 @@ def create_app(db_path: Path | None = None):
             return json.dumps(value,ensure_ascii=False)+'\n'
 
         async def generate():
-            initial = {'type':'sources','sources':sources,'strategy':strategy}
+            initial = {'type':'sources','sources':sources,'strategy':strategy,'revision':revision}
             if warning:
                 initial['warning'] = warning
             yield event(initial)

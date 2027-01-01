@@ -1,108 +1,83 @@
 # RepoLens AI
 
-**Local code intelligence, without sending your repository to the cloud.** · v0.1.0
+**Understand the code. Verify the answer. Keep it local.** · v0.2.0
 
-[Русская документация](README.ru.md) · [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md) · [Roadmap](ROADMAP.md)
+[Русская документация](README.ru.md) · [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md) · [Migration](docs/MIGRATION.md) · [Roadmap](ROADMAP.md)
 
-RepoLens AI is a free, local-first repository analysis workbench built with FastAPI, SQLite FTS5, React, TypeScript and Tailwind CSS. Import a local folder or public GitHub snapshot, inspect the index, and ask an installed local language model questions grounded in code excerpts.
+RepoLens AI is a local-first, open-source repository exploration workbench with FastAPI, SQLite FTS5, React, TypeScript and Tailwind CSS. Inspect evidence from your code before trusting an AI answer. No paid API or account is required by RepoLens.
 
-## Features
+## What to try
+- Import an absolute local folder or a public GitHub repository; review excluded files first.
+- Explore the repository overview and filterable source viewer.
+- Search indexed code without a chat model. Optional semantic search uses a separately selected local embedding model; index progress and cancellation are visible.
+- Ask a local language model about code, architecture, potential issues or documentation. Preview and select evidence, inspect exact source ranges, stream answers and flag unsupported citation IDs. Conversation history is bounded and held in the UI session.
+- Download generated documentation as Markdown. Original repository code is never executed or modified.
+- Switch between light and dark themes.
 
-- Dark/light themes, project browser, filterable file list, source viewer with highlighted line ranges.
-- Read-only folder indexing or public GitHub default-branch ZIP download; reindex and remove snapshots.
-- Local lexical full-text retrieval (SQLite FTS5) with numbered evidence references; source viewer opens the exact indexed lines.
-- AI chat, architecture analysis, potential issue review, Markdown documentation generation/export.
-- Deterministic repository overview and Python AST checks for syntax errors, mutable default arguments, bare except and eval/exec calls; available without a model.
-- Ollama and OpenAI-compatible local API support (including LM Studio and Qwen models). Model IDs are selected from the server or entered manually.
-- No mandatory accounts, paid APIs, telemetry, embedding downloads or repository code execution.
+For details of verification and limitations, see [verification](docs/VERIFICATION.md).
 
 ## Quick start
 
-Requirements: Python 3.11+ with SQLite FTS5, Node.js 20.19+ or 22+ (for building the UI), npm. Install one local inference server separately. On Windows use PowerShell or Command Prompt; on Linux/macOS use a terminal.
+Requirements: Python 3.11+ with SQLite FTS5. For source installations only, Node.js 20.19+ or 22+ and npm. A prebuilt release ZIP includes the UI but not an AI model.
 
-1. Extract the release archive and open its directory.
-2. Create and activate a virtual environment:
+1. Extract the archive, open its folder, and run:
+   - Windows: double-click **start-windows.cmd**.
+   - Linux/macOS: execute **sh start.sh**.
+2. Open **http://127.0.0.1:8765** in your browser.
+3. Click **Try sample project**. You can explore and search TaskFlow without an LLM.
 
-   Linux/macOS:
-   ```sh
-   python3 -m venv .venv
-   source .venv/bin/activate
-   ```
+Manual Windows PowerShell:
+    py -3 -m venv .venv
+    .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+    .\.venv\Scripts\python.exe -m repolens
 
-   Windows PowerShell:
-   ```powershell
-   py -m venv .venv
-   .\.venv\Scripts\Activate.ps1
-   ```
-   If script execution is restricted, use Command Prompt's `.venv\Scripts\activate.bat`, or invoke `.venv\Scripts\python.exe` directly.
+Manual Linux/macOS:
+    python3 -m venv .venv
+    source .venv/bin/activate
+    python -m pip install -r requirements.txt
+    python -m repolens
 
-3. Install backend requirements:
+If installing from source without frontend/dist/index.html, run **npm ci** followed by **npm run build** inside frontend before launching.
 
-   ```sh
-   python -m pip install -r requirements.txt
-   ```
+## Connect a chat model
 
-4. If the archive does not already contain `frontend/dist/index.html`, build the frontend:
+You bring your own local model. For [Ollama](https://ollama.com/), start its local server and select Ollama in model settings. Default endpoint: http://127.0.0.1:11434. For example, an installed coding model can be qwen2.5-coder:7b, or the exact model ID of a Qwen model you already have.
 
-   ```sh
-   cd frontend
-   npm ci
-   npm run build
-   cd ..
-   ```
+For [LM Studio](https://lmstudio.ai/), load your model, activate its local server, choose OpenAI-compatible and use http://127.0.0.1:1234/v1 (or the configured local port). Discover available model IDs or enter the exact identifier. Neither chat nor embedding clients accept non-loopback endpoints or known cloud model identifiers. A local server itself must be trusted not to forward prompts externally.
 
-5. Launch:
-   ```sh
-   python -m repolens
-   ```
+## Optional semantic retrieval
 
-Open **http://127.0.0.1:8765**. Click **Try sample project** to verify indexing, overview and source navigation without an LLM.
+A chat model generates text; an embedding model represents source code and a question as vectors. A lightweight local embedding model helps retrieve relevant evidence when the question uses different wording or language. It is not downloaded or started automatically by RepoLens.
 
-## Connect a local model
+- In Ollama, choose an installed supported embedding model such as qwen3-embedding:0.6b, if available in your local server, or use another model exposing /api/embed.
+- With LM Studio or llama.cpp, load an embedding model such as Qwen3-Embedding-0.6B through the local OpenAI-compatible /v1/embeddings API. This may need a separate server or model instance from chat.
+- Set the embedding provider, local endpoint and exact model in RepoLens. Explicitly build an index for the selected repository. Indexing may be CPU/GPU and disk intensive, particularly on the first run; lexical text search remains available.
+- Inspect semantic results before selecting evidence for chat. Reindex files when code changes. Rebuilding an embedding index may be necessary if you change the model.
 
-**Ollama:** install [Ollama](https://ollama.com/), start its local server (if it is not already running, `ollama serve`), then install a suitable coding model, for example:
+See [the research rationale](docs/BENCHMARK_CONTEXT.md) and [verification](docs/VERIFICATION.md) for the pilot and actual candidate results.
 
-```sh
-ollama pull qwen2.5-coder:7b
-```
+## Privacy and upgrade notes
 
-In Model settings choose Ollama and `http://127.0.0.1:11434`. Click **Test connection & list models** and choose the installed model. Already have a different Qwen model? Use its exact local model ID. Downloading model weights needs internet and disk space; generation itself can be offline.
+RepoLens is read-only toward selected repositories, uses a local unencrypted SQLite snapshot and does not provide an arbitrary code execution interface to the model. Common sensitive paths and recognizable secrets are filtered; no pattern detector is complete. Review previews, and avoid importing anything you cannot share with your configured local server. GitHub download is the intentional external runtime network action; model endpoints are loopback-only.
 
-**LM Studio / OpenAI-compatible:** load a model in [LM Studio](https://lmstudio.ai/), start its local developer server on port 1234, choose the OpenAI-compatible provider, URL `http://127.0.0.1:1234/v1` and the model identifier returned by the server. Other compatible servers must expose unauthenticated local `/v1/models` and `/v1/chat/completions`. No cloud or LAN endpoints are accepted in v0.1.0. Do not select a server/model that forwards requests to a cloud.
+If upgrading from v0.1.0, read [Migration](docs/MIGRATION.md): older snapshots have not received the v0.2 screening policy. Data deletion is not secure disk erasure. By default the index is stored at ~/.repolens-ai/index-v02.sqlite3, unless REPOLENS_DB specifies another path. The app binds to loopback and is intended for a single trusted user on that machine.
 
-## Workflow
+## Development and verification
 
-1. Import an absolute folder path on the machine running RepoLens or a public URL like `https://github.com/owner/repo`. GitHub downloads the archive for the default branch and does not execute git hooks.
-2. Select the repository. Open **Overview** for file counts, folders and static checks.
-3. Choose Ask code, Architecture, Code review, or Documentation. Change the question and send.
-4. Click retrieved evidence chips to inspect the corresponding indexed lines. The model may cite evidence incorrectly; verify its claims. Documentation can be downloaded as Markdown.
-5. Reindex after changes; removing a snapshot only removes RepoLens's copy.
+    python -m pip install -r requirements.txt
+    python -m unittest discover -s tests -v
+    cd frontend
+    npm ci
+    npm run build
 
-## Development
+For optional browser verification, install requirements-dev.txt and Playwright's Chromium (python -m playwright install chromium), build the frontend, then run python tests/browser_smoke.py with no other RepoLens server using port 8765. The browser test uses a mock local model endpoint; any real-model verification is separately documented.
 
-```sh
-python -m unittest discover -s tests -v
-cd frontend
-npm ci
-npm run build
-```
-
-For hot reload use `npm run dev` in the frontend and `python -m repolens` in another terminal. Vite listens at http://127.0.0.1:5173 and proxies API requests.
+Vite development server listens on http://127.0.0.1:5173 and proxies /api to the local FastAPI server. See [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md).
 
 ## Limitations
 
-This is an early release candidate, not an autonomous coding agent or security scanner. Retrieval is lexical, not semantic; only a bounded subset of source is passed to the model. Answers may be wrong. Each question is independent (no persistent chat memory). Files are snapshotted, not live-watched. The importer supports selected UTF-8 text types only; hidden directories and common dependency/build/secret filenames are excluded, but arbitrary secrets embedded in code are not detected. It does not interpret .gitignore. Limits: 512 KB per file, 2,500 indexed files, 18 MB indexed text, 35 MB compressed GitHub archive. The API binds to loopback and has no authentication; other local processes with access to the port are trusted. Index data is stored unencrypted in ~/.repolens-ai/index.sqlite3; set REPOLENS_DB to override. Deletion is logical, not secure disk erasure. API calls are synchronous, model output is not streamed, and authenticated local model endpoints are not currently supported.
-
-Windows and macOS are covered by the CI workflow, but this release was manually tested on Linux only. See [verification](docs/VERIFICATION.md) for what was actually tested.
+This is not an autonomous coding agent, a complete static analyzer, a secret-scanning guarantee or a multi-user server. Retrieval can miss relevant evidence, and AI output can be inaccurate even when a citation points to an existing line. The selected files, snippets, context bounds and model capacity determine what is available. Source ranges belong to the indexed snapshot, not an automatically refreshed editor buffer. Vector reuse, full snapshot reindexing, and other constraints are described in [Architecture](docs/ARCHITECTURE.md). The full dependency graph/Impact Preview and read-only MCP are proposed future work, not claimed as shipped.
 
 ## License
 
-[MIT](LICENSE). Contributions are welcome: [CONTRIBUTING.md](CONTRIBUTING.md).
-
-Optional browser smoke test (uses a clearly identified mock local model server, not a real inference model):
-```sh
-python -m pip install -r requirements-dev.txt
-python -m playwright install chromium
-python tests/browser_smoke.py
-```
-Stop any running RepoLens instance first.
+[MIT](LICENSE). Contributions are welcome. Optional model weights have their own licensing and are not included.

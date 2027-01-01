@@ -1,0 +1,149 @@
+[
+  {
+    "ru": "Как ограничивается размер скачиваемого архива?",
+    "en": "Where is the maximum downloaded archive size enforced?",
+    "path": "repolens/indexer.py",
+    "lines": [
+      14,
+      98
+    ],
+    "en_natural": "How is the size of the downloaded archive limited?"
+  },
+  {
+    "ru": "Как приложение исключает символические ссылки?",
+    "en": "How does local_files skip symlinks?",
+    "path": "repolens/indexer.py",
+    "lines": [
+      47
+    ],
+    "en_natural": "How does the application exclude symbolic links?"
+  },
+  {
+    "ru": "Как приложение предотвращает выход файлов архива за пределы папки?",
+    "en": "How does archive_files reject path traversal?",
+    "path": "repolens/indexer.py",
+    "lines": [
+      80
+    ],
+    "en_natural": "How does the application prevent archive files from escaping the folder?"
+  },
+  {
+    "ru": "Где проверяется, что адрес модели локальный?",
+    "en": "Where does validated_endpoint restrict model server host to loopback?",
+    "path": "repolens/models.py",
+    "lines": [
+      7,
+      11
+    ],
+    "en_natural": "Where is it verified that the model address is local?"
+  },
+  {
+    "ru": "Как запрещаются облачные модели?",
+    "en": "How does generate reject cloud model identifiers?",
+    "path": "repolens/models.py",
+    "lines": [
+      30
+    ],
+    "en_natural": "How are cloud models prohibited?"
+  },
+  {
+    "ru": "Где именно хранится индекс?",
+    "en": "What default SQLite index database path does create_app use?",
+    "path": "repolens/main.py",
+    "lines": [
+      30
+    ],
+    "en_natural": "Where exactly is the index stored?"
+  },
+  {
+    "ru": "Что произойдёт при ошибке повторного индексирования?",
+    "en": "How does ingest reindex within a transaction?",
+    "path": "repolens/store.py",
+    "lines": [
+      33,
+      56
+    ],
+    "en_natural": "What happens if reindexing fails?"
+  },
+  {
+    "ru": "Как фильтруются слова поискового запроса?",
+    "en": "How does retrieve filter STOP_WORDS in search queries?",
+    "path": "repolens/store.py",
+    "lines": [
+      59
+    ],
+    "en_natural": "How are the words of the search query filtered?"
+  },
+  {
+    "ru": "Как формируются номера строк в ответе?",
+    "en": "How does chat assemble numbered source line ranges?",
+    "path": "repolens/main.py",
+    "lines": [
+      118
+    ],
+    "en_natural": "How are line numbers formed in the answer?"
+  },
+  {
+    "ru": "Где реализован экспорт документации?",
+    "en": "Where does the frontend download documentation as Markdown?",
+    "path": "frontend/src/main.tsx",
+    "lines": [
+      63
+    ],
+    "en_natural": "Where is documentation export implemented?"
+  },
+  {
+    "ru": "Как интерфейс запоминает тему оформления?",
+    "en": "How does React persist theme in localStorage?",
+    "path": "frontend/src/main.tsx",
+    "lines": [
+      50
+    ],
+    "en_natural": "How does the interface remember the color theme?"
+  },
+  {
+    "ru": "Как выявляются изменяемые аргументы функций по умолчанию?",
+    "en": "How does python_findings detect mutable default arguments?",
+    "path": "repolens/indexer.py",
+    "lines": [
+      127
+    ],
+    "en_natural": "How are mutable default function arguments detected?"
+  },
+  {
+    "ru": "Как удаляется проект из базы?",
+    "en": "How does Store.remove delete a project and search rows?",
+    "path": "repolens/store.py",
+    "lines": [
+      57
+    ],
+    "en_natural": "How is a project removed from the database?"
+  },
+  {
+    "ru": "Как приложение выбирает файлы при отсутствии совпадений?",
+    "en": "How does retrieve fall back when no search results match?",
+    "path": "repolens/store.py",
+    "lines": [
+      65
+    ],
+    "en_natural": "How does the application select files when there are no matches?"
+  },
+  {
+    "ru": "Где защищён интерфейс от запросов с других сайтов?",
+    "en": "Where does local_only validate the request origin?",
+    "path": "repolens/main.py",
+    "lines": [
+      41
+    ],
+    "en_natural": "Where is the interface protected against requests from other sites?"
+  },
+  {
+    "ru": "Как настраивается тайм-аут генерации?",
+    "en": "Where does generate set model request timeout?",
+    "path": "repolens/models.py",
+    "lines": [
+      35
+    ],
+    "en_natural": "How is the generation timeout configured?"
+  }
+]

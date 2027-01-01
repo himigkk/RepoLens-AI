@@ -1,18 +1,23 @@
-# Architecture
+# Architecture — Evidence Search
 
-```text
-React UI (browser)
-    | HTTP loopback
-FastAPI (read-only project API)
-    |                    |
-Indexer                  Model adapter (loopback only)
-    |                    |-- Ollama /api/chat
-SQLite (projects,        |-- OpenAI /v1/chat/completions
- files, FTS5 chunks)
-```
+    React UI (browser)
+        | HTTP loopback
+    FastAPI (local project, preview, source, search and chat API)
+        |                                 |
+    Read-only importer                 Model adapters
+    ignore + secret policy               |-- local Ollama
+        |                                |-- local OpenAI-compatible server
+    SQLite snapshot, FTS5,                 |
+    source chunks, optional vectors <------+
 
-The indexer traverses a selected local directory or reads GitHub's default-branch archive in memory. Filters and quotas reduce exposure to unsupported content. No project package install, build, hook or interpreter is called. A transaction writes files and overlapping line chunks; a failed reindex rolls back to the old snapshot. SQLite full-text BM25 searches paths and code. Query terms are sanitized before use. Results are limited and numbered; inventory and retrieved excerpts form a bounded prompt. The API returns authoritative retrieval metadata separately from model output. A citation in generated prose is not proof; click evidence to inspect.
+A selected local directory or public GitHub archive is treated strictly as data. The importer prepares supported source files using explicit bounds and filters. Excluded file counts and reasons help review import outcomes. Known sensitive values are not intentionally stored or included in evidence. No filtering technique detects all secrets. See SECURITY.md.
 
-The overview uses deterministic counts and Python's AST parser, not model inference. The client stores theme and local model settings in browser localStorage. Chat turns are kept only in the current UI session and cleared on project change. Removing a project deletes its logical index records, not original files.
+The store maintains transactional project snapshots and source chunks with stable content-derived keys, paths and line ranges. Python AST definitions guide chunk boundaries when available; other supported file types use text chunks. A failed index transaction leaves the previous consistent snapshot intact. Files are not watched continuously. Reindex after changes; existing vectors are retained only for unchanged exact chunks and the associated model identity.
 
-Boundaries: host/origin restrictions, no remote model endpoint, data-only code, no tools for the model. Local OS processes and the configured model server are trusted. No repository secrets should be manually shared externally.
+Text retrieval uses SQLite FTS5 (BM25). Semantic retrieval is optional: the user selects a dedicated local model and explicitly builds its index. A background operation sends only bounded, accepted snippets to the configured loopback server and caches normalized vectors locally. No mandatory external embedding provider. Retained vectors are tied to the project, chunk key and model configuration. Search considers model availability and cached state; a lexical fallback remains available. The semantic build is limited to 15,000 excerpts, 128 MiB of raw vectors per model and 256 MiB total raw vector data per project (up to three model configurations with eviction), and 30 minutes per build plus the current in-flight batch. Up to two jobs can build concurrently. Partial successful batches can be reused after a cancellation/time limit. The source index itself is limited to 60,000 chunks in addition to the file/text quotas. Reindexing atomically replaces source evidence and retains only exact matching cached vectors; a new semantic build is required to complete changed chunks.
+
+Retrieved sources are numbered and separately returned as authoritative ranges for the snapshot used by the app. The UI can inspect the code; a user can choose evidence to provide to chat. Model output is untrusted prose, and validity of a numeric citation identifier does not prove a claim is true. When no evidence matches, the app must distinguish absence of evidence from proof of absence.
+
+The backend is not an autonomous agent. There is no shell/command execution path for a chat model, and the original repository is never built or imported as executable modules. Browser origin and host guards and loopback endpoint restrictions are defense in depth: the local OS and the configured inference server remain trusted. The SQLite database is unencrypted. v0.2 uses a separate default database to avoid modifying old indices. If an old database is explicitly selected, migration clears old indexed source rows and flags projects for reindexing. Removal is not physical disk erasure.
+
+The public v0.1.0 release remains available; this document describes v0.2.0.

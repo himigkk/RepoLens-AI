@@ -1,41 +1,45 @@
-# Verification — v0.1.0 release candidate
+# Verification — v0.2.0
 
-Tested on Linux x86_64 with Python 3.12 and Node 24, 2027-01-01. These checks were performed before publication; remote CI results are tracked on GitHub Actions.
+Test environment: Linux x86_64, Python 3.12, Node.js 24, 2027-01-01. These tests were performed on the release candidate before public publication. See GitHub Actions for subsequent CI results.
 
 | Check | Result |
 |---|---|
-| Fresh virtual environment and backend dependency installation | Pass |
-| npm dependency installation, TypeScript checking, Vite production build | Pass |
-| Automated backend suite (8 tests) | Pass |
-| Real Uvicorn app, production UI served over loopback | Pass |
-| Public GitHub download/import of octocat/Hello-World | Pass |
-| Chromium browser integration: demo import, overview, Python diagnostic, source view, model discovery, chat, dark/light, Markdown export, index removal | Pass with mock local model endpoint |
-| Real Qwen2.5-Coder-0.5B-Instruct GGUF (Q4_K_M), llama.cpp b13880, CPU, OpenAI-compatible local API | Model discovery and real generation pass; browser displayed response and retrieved source ranges |
-| Windows/macOS runtime and GitHub Actions | Configured, not executed |
-| User's existing 35B Qwen / real Ollama / LM Studio process | Not available in this test environment; verify on user's PC |
+| Fresh backend dependency install and TypeScript/Vite production frontend build | Pass |
+| Backend suite (29 automated tests: 8 regression + 11 privacy + 10 evidence/semantic tests) | Pass |
+| Original Chromium smoke test using mock local inference | Pass |
+| New Chromium smoke integration: privacy preflight, search without inference, explicit semantic indexing, Russian query, selected excerpts, streaming, invalid citation warning, theme | Pass |
+| Additional mocked UI scenarios, including cancellation/rebuild and reindex | Pass |
+| Actual public GitHub import (octocat/Hello-World), after new privacy policy | Pass |
+| Actual Qwen3-Embedding-0.6B Q8_0 and Qwen2.5-Coder-0.5B Q4_K_M on CPU through local llama.cpp OpenAI-compatible endpoints | Pass (local technical smoke) |
+| v0.1 database migration: old rows removed and project flagged for reindex | Pass with synthetic old database |
+| New Windows/macOS CI | Ready, not run; public v0.1 CI previously passed on all 3 OS |
+| User's own installed hardware / 35B Qwen / actual Ollama / LM Studio process | Not available in cloud test; validate on user computer |
 
-## Real inference observations
+## Real local model results
 
-A question asking which file defines TaskService returned “[1] service.py:1-18”, correct for the bundled demo. A harder question about the type of self.tasks returned “Task” instead of dict[int, Task], demonstrating that the small test model's reasoning is unreliable even when the evidence is present. The app successfully returned the actual local output in both cases; it does not fabricate an answer or guarantee correctness. A stronger local coding model is recommended. The downloaded model and engine are **not included** in the project archive and are not dependencies.
+An isolated synthetic repository with two eligible Python files and an ignored configuration plus notes was previewed and imported. The code contained a statement that would raise an error if executed; ingestion succeeded because it only read text. Privacy report returned eligible/excluded paths and reasons without secret values. A local Qwen3-Embedding model built five excerpt vectors; the Russian question «Где добавляются задачи в хранилище?» ranked the relevant TaskStorage.add excerpt first. Real local Qwen2.5-Coder chat then answered using only the explicitly selected public.py excerpts, with valid citation identifiers. A second request emitted source, multiple token-delta and done events. After reindexing changed code, the previous stale evidence selection returned HTTP 409.
 
-## Reproducing automated checks
+The generated answer is not guaranteed accurate; one correct answer and the existence of valid citation IDs do not measure semantic answer accuracy. The downloaded engine and weights are not included in the release archive and do not become mandatory dependencies.
 
-```sh
-python -m pip install -r requirements.txt
-python -m unittest discover -s tests -v
-cd frontend && npm ci && npm run build
-cd ..
-python -m pip install -r requirements-dev.txt
-python -m playwright install chromium
-python tests/browser_smoke.py
-```
+## Automated privacy/evidence cases
 
-The browser smoke test deliberately uses a mock model server to exercise the protocol reliably without large downloads. The local inference smoke above used actual Qwen weights, not a mock.
+Tests include nested ignore policies, safe negation and mandatory protected paths, token-shaped filename masking, common credential detection and exclusion before SQLite and prompts, archive traversal and collision checks, oversized/unreadable ignore policy, symlink/reparse paths, URL/model restrictions, nonfinite or zero vector rejection, cache invalidation, cancelling an in-flight batch, old index migration, stale preview and source keys, exact selected ranges, streaming and evidence/citation validation. Browser tests intentionally use mock inference servers for reproducibility.
 
-## Defects found and repaired
+## Retrieval evaluation on final candidate
 
-- Chromium effect cleanup crash after importing a repository: converted scroll effects to explicit void-returning callbacks.
-- Public GitHub downloads failed in proxied environments: enabled environment proxy configuration for public archive downloads only and included HTTPX SOCKS support. Model requests remain proxy-disabled.
-- Added explicit filtering of obvious cloud model identifiers, local address enforcement, zip traversal/symlink filters, and transaction rollback verification.
+A real end-to-end semantic retrieval evaluation ran through the candidate FastAPI app against the actual public v0.1.0 release archive (30 accepted files, 7 exclusions, 127 source-aware chunks). It used the same 16 Russian questions with fixed target source-line ranges from the earlier research. Qwen3-Embedding-0.6B Q8_0 ran locally on CPU (llama.cpp b13880, 4 threads).
 
-No claim of a complete security audit or broad AI answer accuracy is made.
+| Actual v0.2 mode | Hit@1 | Hit@5 | Hit@10 |
+|---|---:|---:|---:|
+| Text retrieval, Russian queries | 0/16 | 0/16 | 0/16 |
+| Semantic retrieval, same queries | 8/16 | 12/16 | 14/16 |
+
+Lexical snapshot indexing plus the 16 lexical queries took approximately 0.36 s in this environment. Cold embedding indexing took 376.03 s (about 6m16s); the 16 semantic queries together took 12.46 s. A large CPU-only first build is visibly slower than lexical indexing; the background cache is therefore important. The test corpus is small and hand-labelled, the source locations are known beforehand, and this result measures retrieval of target lines rather than answer correctness.
+
+Reproducible gold data and the API benchmark runner are in [benchmarks](../benchmarks/README.md); per-question measured results are in [v02-real-results.json](../benchmarks/v02-real-results.json). The earlier prototype was 12/16 Hit@10 on the local RepoLens checkout; the actual v0.2 result on the release artifact is 14/16. This is an exploratory comparison, not a standardized benchmark.
+
+A source-only ZIP plus prebuilt frontend was also extracted into a fresh temporary directory and the health endpoint, UI HTML and demo import verified with the installed backend dependencies. No model weights, user indices, virtual environment, or node_modules are bundled.
+
+## Remaining limitations
+
+Private user hardware, live Ollama and LM Studio processes, Windows/macOS on this candidate, broad retrieval/answer quality, scale beyond quotas and independently audited security were not verified. Do not equate public source availability with permission to execute a repository, or a valid citation with a verified answer.

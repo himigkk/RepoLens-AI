@@ -21,7 +21,16 @@ def zip_bytes(files: list[tuple[str | zipfile.ZipInfo, str | bytes]]) -> bytes:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", UserWarning)
             for name, value in files:
-                z.writestr(name, value)
+                # ZipInfo normalizes backslashes on Windows. Set the member
+                # name explicitly to construct the same malformed test fixture
+                # on every OS, so the reader must reject it.
+                if isinstance(name, str) and "\\" in name:
+                    info = zipfile.ZipInfo(name)
+                    info.filename = name
+                    info.orig_filename = name
+                    z.writestr(info, value)
+                else:
+                    z.writestr(name, value)
     return data.getvalue()
 
 
@@ -37,7 +46,7 @@ class PrivacyIndexTests(unittest.TestCase):
         if isinstance(data, bytes):
             path.write_bytes(data)
         else:
-            path.write_text(data, encoding="utf-8")
+            path.write_bytes(data.encode("utf-8"))
         return path
 
     def test_nested_git_and_repolens_rules_local_and_zip(self):

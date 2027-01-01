@@ -12,7 +12,7 @@ Test environment: Linux x86_64, Python 3.12, Node.js 24, 2027-01-01. These tests
 | Actual public GitHub import (octocat/Hello-World), after new privacy policy | Pass |
 | Actual Qwen3-Embedding-0.6B Q8_0 and Qwen2.5-Coder-0.5B Q4_K_M on CPU through local llama.cpp OpenAI-compatible endpoints | Pass (local technical smoke) |
 | v0.1 database migration: old rows removed and project flagged for reindex | Pass with synthetic old database |
-| New Windows/macOS CI | Ready, not run; public v0.1 CI previously passed on all 3 OS |
+| New Windows/macOS CI | See GitHub Actions for final matrix results; initial Windows run exposed platform-specific test-fixture errors, corrected before final release |
 | User's own installed hardware / 35B Qwen / actual Ollama / LM Studio process | Not available in cloud test; validate on user computer |
 
 ## Real local model results
@@ -39,6 +39,10 @@ Lexical snapshot indexing plus the 16 lexical queries took approximately 0.36 s 
 Reproducible gold data and the API benchmark runner are in [benchmarks](../benchmarks/README.md); per-question measured results are in [v02-real-results.json](../benchmarks/v02-real-results.json). The earlier prototype was 12/16 Hit@10 on the local RepoLens checkout; the actual v0.2 result on the release artifact is 14/16. This is an exploratory comparison, not a standardized benchmark.
 
 A source-only ZIP plus prebuilt frontend was also extracted into a fresh temporary directory and the health endpoint, UI HTML and demo import verified with the installed backend dependencies. No model weights, user indices, virtual environment, or node_modules are bundled.
+
+## Cross-platform test-fixture corrections
+
+The first Windows CI run exposed newline normalization and ZIP member-name normalization in test fixtures, and SQLite test connections that were committed but not explicitly closed. Fixtures now write exact UTF-8 bytes and preserve malformed ZIP member names, and test connections are explicitly closed. All 29 tests passed again locally. The CI matrix now runs all operating-system jobs even if one fails.
 
 ## Remaining limitations
 

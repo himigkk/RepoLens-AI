@@ -4,7 +4,7 @@ import tempfile
 import threading
 import time
 import unittest
-from contextlib import contextmanager
+from contextlib import contextmanager, closing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -142,7 +142,7 @@ class EvidenceSearchV02Tests(unittest.TestCase):
         pid=project['id']
         self.assertEqual(self.client.get(f'/api/projects/{pid}/file',params={'path':'config.json'}).status_code,404)
         self.assertGreaterEqual(self.client.get(f'/api/projects/{pid}/report').json()['excluded_count'],2)
-        with sqlite3.connect(self.db) as db:
+        with closing(sqlite3.connect(self.db)) as db, db:
             self.assertEqual(db.execute('SELECT COUNT(*) FROM files WHERE content LIKE ?',('%'+marker+'%',)).fetchone()[0],0)
             self.assertEqual(db.execute('SELECT COUNT(*) FROM search WHERE body LIKE ?',('%'+marker+'%',)).fetchone()[0],0)
 
@@ -259,7 +259,7 @@ class EvidenceSearchV02Tests(unittest.TestCase):
 
     def test_legacy_migration_requires_privacy_reindex(self):
         legacy=self.root/'legacy.sqlite3'
-        with sqlite3.connect(legacy) as db:
+        with closing(sqlite3.connect(legacy)) as db, db:
             db.executescript("""
                 CREATE TABLE projects(id INTEGER PRIMARY KEY,name TEXT NOT NULL,kind TEXT NOT NULL,source TEXT NOT NULL,created TEXT DEFAULT CURRENT_TIMESTAMP);
                 CREATE TABLE files(id INTEGER PRIMARY KEY,project_id INTEGER NOT NULL,path TEXT NOT NULL,content TEXT NOT NULL,lines INTEGER NOT NULL,UNIQUE(project_id,path));
@@ -276,7 +276,7 @@ class EvidenceSearchV02Tests(unittest.TestCase):
             self.assertEqual(client.get('/api/projects/1/file',params={'path':'old.json'}).status_code,409)
             self.assertEqual(client.post('/api/projects/1/search',json={'query':sensitive}).status_code,409)
             self.assertEqual(client.get('/api/projects/1/report').status_code,409)
-            with sqlite3.connect(legacy) as db:
+            with closing(sqlite3.connect(legacy)) as db, db:
                 self.assertEqual(db.execute('SELECT COUNT(*) FROM files').fetchone()[0],0)
                 self.assertEqual(db.execute('SELECT COUNT(*) FROM search').fetchone()[0],0)
             r=client.post('/api/projects/1/reindex',json={})
@@ -288,7 +288,7 @@ class EvidenceSearchV02Tests(unittest.TestCase):
     def test_legacy_credential_shaped_metadata_is_not_exposed(self):
         legacy=self.root/'legacy-metadata.sqlite3'
         credential='ghp_'+'a'*36
-        with sqlite3.connect(legacy) as db:
+        with closing(sqlite3.connect(legacy)) as db, db:
             db.executescript("""
                 CREATE TABLE projects(id INTEGER PRIMARY KEY,name TEXT NOT NULL,kind TEXT NOT NULL,source TEXT NOT NULL,created TEXT DEFAULT CURRENT_TIMESTAMP);
                 CREATE TABLE files(id INTEGER PRIMARY KEY,project_id INTEGER NOT NULL,path TEXT NOT NULL,content TEXT NOT NULL,lines INTEGER NOT NULL,UNIQUE(project_id,path));

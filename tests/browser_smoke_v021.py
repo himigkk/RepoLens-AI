@@ -14,7 +14,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import httpx
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -93,7 +93,7 @@ def smoke(fixture):
 
         # Find a real declaration with a key command and symbol search.
         page.keyboard.press('Control+k')
-        assert page.get_by_role('textbox',name='Filter files').evaluate('(el)=>el===document.activeElement')
+        expect(page.get_by_role('textbox',name='Filter files')).to_be_focused()
         page.get_by_role('textbox',name='Filter files').fill('store.py')
         assert page.locator('.file-list button').count()==1
         page.get_by_role('button',name='Symbols',exact=True).click()

@@ -73,6 +73,11 @@ The first launch took about 21 seconds in this test environment and the
 second about 2.5 seconds, not general performance guarantees. This verifies
 Linux startup; Windows/macOS CI for this candidate is still pending.
 
+The first GitHub CI run passed the six backend jobs and frontend build;
+the browser check read focus before the keyboard shortcut's deferred focus
+handler ran. The integration test now waits for the real focused element
+with Playwright's retrying assertion (the application code is unchanged).
+
 ## Prior evidence
 
 The earlier [v0.2.0 verification and retrieval pilot](VERIFICATION_v020.md)

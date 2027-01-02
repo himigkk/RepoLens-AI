@@ -1,0 +1,44 @@
+{
+  "tested_at_utc": "2027-01-02T09:18:49.521696+00:00",
+  "scope": "Actual local API with 2,400 generated Python/TypeScript files; no source execution or model.",
+  "files": 2400,
+  "source_bytes": 14563491,
+  "import_seconds": 2.6,
+  "atlas_seconds": [
+    1.062,
+    1.098,
+    1.13
+  ],
+  "atlas_median_seconds": 1.098,
+  "response_bytes": [
+    1239826,
+    1239826,
+    1239826
+  ],
+  "summary": {
+    "screened_files": 2400,
+    "supported_files": 2400,
+    "parsed_files": 2400,
+    "unparsed_supported": 0,
+    "unsupported_files": 0,
+    "excluded_entries": 0,
+    "unsafe_names_omitted": 0,
+    "represented_files": 2400,
+    "relations": 2398,
+    "static_relations": 2398,
+    "candidate_only_relations": 0,
+    "shown_relations": 2398,
+    "cycle_groups": 0,
+    "graph_limited": false,
+    "display_limited": false
+  },
+  "deterministic_exact_reports": true,
+  "revision_preserved": true,
+  "stale_status": 409,
+  "engine_source_sha256": {
+    "atlas.py": "64cbf6691ba4cf8653991258239164c09eec144c0aeeaf6fb54b9e1c37a53029",
+    "change_graph.py": "da5dd7911b43bd94bf3b03fb6bdbd1a3db50cda77076a501ffde5ac161075849",
+    "indexer.py": "425e2fbe29ae29c4d5447b50af9e5969d4e022c2eba6e593e6376a5f0d68936c",
+    "privacy.py": "271ebd45afbe7a02ed6d17e6111a777ace2babcc78182fa7c77fd51304c95bca"
+  }
+}

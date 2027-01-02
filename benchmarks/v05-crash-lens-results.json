@@ -1,0 +1,168 @@
+{
+  "tested_at_utc": "2027-01-01T23:25:11.369970+00:00",
+  "scope": "Opt-in developer smoke on two authored synthetic fixtures; code executed separately from the analyzer, not general root-cause accuracy.",
+  "python": {
+    "broken_exit_code": 1,
+    "repaired_exit_code": 0,
+    "broken": {
+      "summary": {
+        "mapped_frames": 1,
+        "unresolved_frames": 1,
+        "contract_candidates": 1,
+        "related_findings": 2,
+        "test_candidates": 2,
+        "limited": false,
+        "unknown_changed_files": 0
+      },
+      "baseline": "779d12f420e5d018b44d76032ae6d5e5b49b3cbab3c6ac027056acd2ec7f01b0",
+      "current": "82f5d308642eec6b3892358f6cd674c945632b488e260528a3fcdd4bc33db973",
+      "locations": [
+        {
+          "path": "service.py",
+          "line": 4,
+          "language": "python"
+        }
+      ],
+      "findings": [
+        {
+          "kind": "call-binding",
+          "path": "service.py",
+          "line": 4
+        },
+        {
+          "kind": "affected-declaration",
+          "path": "service.py",
+          "line": 3
+        }
+      ],
+      "contract_assessed": true,
+      "proven_cause": false,
+      "tests_executed_by_analyzer": false,
+      "interactive_seconds": 0.302
+    },
+    "repaired": {
+      "summary": {
+        "mapped_frames": 1,
+        "unresolved_frames": 1,
+        "contract_candidates": 0,
+        "related_findings": 2,
+        "test_candidates": 2,
+        "limited": false,
+        "unknown_changed_files": 0
+      },
+      "baseline": "779d12f420e5d018b44d76032ae6d5e5b49b3cbab3c6ac027056acd2ec7f01b0",
+      "current": "a137441ba3273aad069192fe2351da369575b554971e88d0038a938365d6adae",
+      "locations": [
+        {
+          "path": "service.py",
+          "line": 4,
+          "language": "python"
+        }
+      ],
+      "findings": [
+        {
+          "kind": "changed-declaration",
+          "path": "service.py",
+          "line": 3
+        },
+        {
+          "kind": "changed-line",
+          "path": "service.py",
+          "line": 4
+        }
+      ],
+      "contract_assessed": true,
+      "proven_cause": false,
+      "tests_executed_by_analyzer": false,
+      "interactive_seconds": 0.278
+    }
+  },
+  "node": {
+    "broken_exit_code": 1,
+    "repaired_exit_code": 0,
+    "broken": {
+      "summary": {
+        "mapped_frames": 2,
+        "unresolved_frames": 7,
+        "contract_candidates": 0,
+        "related_findings": 2,
+        "test_candidates": 0,
+        "limited": false,
+        "unknown_changed_files": 0
+      },
+      "baseline": "b191e670e68b20f8d16b2a5219263f92c529bb656e8932f8d1ec04e1c4b27531",
+      "current": "633eb341421ba42661d133b65d80f973ac82272ab320f9939d8d5f877c523de3",
+      "locations": [
+        {
+          "path": "client.js",
+          "line": 2,
+          "language": "node"
+        },
+        {
+          "path": "client.js",
+          "line": 4,
+          "language": "node"
+        }
+      ],
+      "findings": [
+        {
+          "kind": "changed-declaration",
+          "path": "client.js",
+          "line": 1
+        },
+        {
+          "kind": "changed-line",
+          "path": "client.js",
+          "line": 2
+        }
+      ],
+      "contract_assessed": false,
+      "proven_cause": false,
+      "tests_executed_by_analyzer": false,
+      "interactive_seconds": 0.277
+    },
+    "repaired": {
+      "summary": {
+        "mapped_frames": 2,
+        "unresolved_frames": 7,
+        "contract_candidates": 0,
+        "related_findings": 2,
+        "test_candidates": 0,
+        "limited": false,
+        "unknown_changed_files": 0
+      },
+      "baseline": "b191e670e68b20f8d16b2a5219263f92c529bb656e8932f8d1ec04e1c4b27531",
+      "current": "956db835c8e9fdcee5671244de8c3af30d9f1e6ea80f949add50161fec4c804c",
+      "locations": [
+        {
+          "path": "client.js",
+          "line": 2,
+          "language": "node"
+        },
+        {
+          "path": "client.js",
+          "line": 4,
+          "language": "node"
+        }
+      ],
+      "findings": [
+        {
+          "kind": "changed-declaration",
+          "path": "client.js",
+          "line": 1
+        },
+        {
+          "kind": "changed-line",
+          "path": "client.js",
+          "line": 2
+        }
+      ],
+      "contract_assessed": false,
+      "proven_cause": false,
+      "tests_executed_by_analyzer": false,
+      "interactive_seconds": 0.206
+    }
+  },
+  "raw_trace_sent_to_local_api": false,
+  "external_model_used": false
+}

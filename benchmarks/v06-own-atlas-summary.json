@@ -1,0 +1,29 @@
+{
+  "scope": "Static Atlas of own previously prepared v0.5.0 release candidate extracted locally; source not executed.",
+  "baseline_archive_sha256": "59be02654ada98f1a6dbe179bd062405e1c503b50c483a52069c4b21ecb48362",
+  "summary": {
+    "screened_files": 127,
+    "supported_files": 81,
+    "parsed_files": 81,
+    "unparsed_supported": 0,
+    "unsupported_files": 46,
+    "excluded_entries": 23,
+    "unsafe_names_omitted": 0,
+    "represented_files": 81,
+    "relations": 243,
+    "static_relations": 102,
+    "candidate_only_relations": 141,
+    "shown_relations": 243,
+    "cycle_groups": 0,
+    "graph_limited": true,
+    "display_limited": false
+  },
+  "diagnostics": {
+    "unresolved_calls": 5702,
+    "unresolved_imports": 472,
+    "ambiguous_calls": 9,
+    "ambiguous_imports": 0,
+    "ambiguous_routes": 0,
+    "skipped_count": 0
+  }
+}

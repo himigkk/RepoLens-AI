@@ -6,6 +6,7 @@ import json
 import os
 import re
 import sqlite3
+import threading
 import zipfile
 from contextlib import aclosing, asynccontextmanager
 from pathlib import Path
@@ -14,14 +15,19 @@ from typing import Literal
 import httpx
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.exceptions import RequestValidationError
+from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from . import __version__, models
+from .change_guard import compare_isolated as compare_changes, local_snapshot, markdown_passport, metadata_report
+from .change_sources import compare_commits, compare_pr, demo_pair
+from .crash_lens import CrashSelection, CrashRequest, CrashBodyLimit, diagnose, prepared_view, prepared_key, validate_locations
 from .embeddings import EmbeddingJobs, config_for, search_rows
 from .evidence import budget_sources, citation_validation, numbered_evidence
 from .indexer import bounded, github_files, github_slug, local_files
-from .privacy import contains_secret
+from .privacy import contains_secret, has_unsafe_path_controls
 from .review import markdown_report
 from .store import Store
 
@@ -37,6 +43,20 @@ class ImportRequest(BaseModel):
 
 class ReindexRequest(BaseModel):
     preview_key: str | None = Field(default=None, max_length=64)
+
+
+class ChangeRequest(BaseModel):
+    kind: Literal['demo','working','snapshots','folders','commits','pr']
+    before_id: int | None = Field(default=None,ge=1)
+    after_id: int | None = Field(default=None,ge=1)
+    before_revision: str | None = Field(default=None,max_length=64)
+    after_revision: str | None = Field(default=None,max_length=64)
+    before_path: str = Field(default='',max_length=4096)
+    after_path: str = Field(default='',max_length=4096)
+    github_url: str = Field(default='',max_length=512)
+    before_sha: str = Field(default='',max_length=40)
+    after_sha: str = Field(default='',max_length=40)
+    include_checks: bool = False
 
 
 class ModelConfig(BaseModel):
@@ -129,6 +149,16 @@ def create_app(db_path: Path | None = None):
     app = FastAPI(title='RepoLens AI', version=__version__, lifespan=lifespan)
     demo = Path(__file__).resolve().parents[1] / 'demo'
     dist = Path(__file__).resolve().parents[1] / 'frontend' / 'dist'
+    comparison_gate = threading.BoundedSemaphore(1)
+    app.add_middleware(CrashBodyLimit)
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(request, exc):
+        if request.url.path.startswith('/api/crash-lens/'):
+            # FastAPI's default validation response includes the rejected input.
+            # Do not echo accidentally submitted raw traces or invalid paths.
+            return JSONResponse({'detail':'Invalid Crash Lens request. Send only selected indexed locations.'},status_code=422)
+        return await request_validation_exception_handler(request,exc)
 
     @app.middleware('http')
     async def local_only(request: Request, call_next):
@@ -170,6 +200,8 @@ def create_app(db_path: Path | None = None):
             return 'Demo · TaskFlow', 'demo'
         if not source.strip():
             raise ValueError('Enter an absolute directory path.')
+        if has_unsafe_path_controls(source):
+            raise ValueError('Choose a directory without unsafe path control characters.')
         if contains_secret(source):
             raise ValueError('The selected path appears to contain credential-like text. Choose another directory.')
         path = Path(source).expanduser()
@@ -179,6 +211,8 @@ def create_app(db_path: Path | None = None):
         if not path.is_absolute():
             raise ValueError('Enter an absolute directory path.')
         path = path.resolve(strict=True)
+        if has_unsafe_path_controls(str(path)):
+            raise ValueError('Choose a directory without unsafe path control characters.')
         if contains_secret(str(path)):
             raise ValueError('The resolved path appears to contain credential-like text. Choose another directory.')
         return path.name or str(path), str(path)
@@ -208,6 +242,151 @@ def create_app(db_path: Path | None = None):
         if isinstance(e, sqlite3.Error):
             return HTTPException(500, 'The local index database could not complete the request.')
         return HTTPException(400, str(e))
+
+    @app.post('/api/change-guard')
+    def change_guard(r: ChangeRequest):
+        # Only explicit requests; no model, repository execution or source uploads.
+        if not comparison_gate.acquire(blocking=False):
+            raise HTTPException(429,'A Change Guard comparison is already running.')
+        ci = None
+        context = {'kind': r.kind}
+        try:
+            if r.kind == 'demo':
+                before,after=demo_pair()
+            elif r.kind in {'working','snapshots'}:
+                if r.before_id is None:
+                    raise ValueError('Select a baseline indexed snapshot.')
+                p=project(r.before_id,ready=True)
+                if r.before_revision is not None and p['revision']!=r.before_revision:
+                    raise HTTPException(409,'Project index changed. Compare again.')
+                before=store().comparison_snapshot(r.before_id,p['revision'])
+                if r.kind=='working':
+                    if p['kind']!='local':
+                        raise ValueError('Working-folder comparison requires a local indexed project.')
+                    _,safe_source=resolve_source('local',p['source'])
+                    after=local_snapshot(Path(safe_source),'Current working folder')
+                else:
+                    if r.after_id is None or r.before_id==r.after_id:
+                        raise ValueError('Select two distinct ready indexed snapshots.')
+                    p2=project(r.after_id,ready=True)
+                    if r.after_revision is not None and p2['revision']!=r.after_revision:
+                        raise HTTPException(409,'Project index changed. Compare again.')
+                    after=store().comparison_snapshot(r.after_id,p2['revision'])
+                    if store().revision(r.after_id)!=p2['revision']:
+                        raise HTTPException(409,'Project index changed. Compare again.')
+                if store().revision(r.before_id)!=p['revision']:
+                    raise HTTPException(409,'Project index changed. Compare again.')
+            elif r.kind=='folders':
+                _,left=resolve_source('local',r.before_path)
+                _,right=resolve_source('local',r.after_path)
+                before=local_snapshot(Path(left),'Before folder')
+                after=local_snapshot(Path(right),'After folder')
+            elif r.kind=='commits':
+                before,after,ci,context=compare_commits(r.github_url,r.before_sha,r.after_sha,r.include_checks)
+            else:
+                before,after,ci,context=compare_pr(r.github_url,r.include_checks)
+            result=compare_changes(before,after,ci)
+            # If indexed snapshots change during analysis, reject rather than
+            # mislabel a stale result. Folder scans are captured in memory only.
+            if r.kind in {'working','snapshots'} and store().revision(r.before_id)!=before.revision:
+                raise HTTPException(409,'Project index changed. Compare again.')
+            if r.kind=='snapshots' and store().revision(r.after_id)!=after.revision:
+                raise HTTPException(409,'Project index changed. Compare again.')
+            result['context']=context
+            result['passport']=markdown_passport(result)
+            from .review_gate import evaluate
+            result['review_gate']={profile:evaluate(result,profile) for profile in ('standard','strict')}
+            return result
+        except HTTPException:
+            raise
+        except ValueError as exc:
+            if str(exc)=='Project index changed. Compare again.':
+                raise HTTPException(409,str(exc)) from None
+            # Validation messages are controlled; never expose exception paths or body.
+            raise HTTPException(400,str(exc)[:280]) from None
+        except (OSError,sqlite3.Error,zipfile.BadZipFile,httpx.HTTPError,RuntimeError,KeyError,TypeError):
+            raise HTTPException(400,'Comparison failed. Verify local folder access, public GitHub revisions and scanning limits.') from None
+        finally:
+            comparison_gate.release()
+
+    def crash_snapshots(selection):
+        revisions = {}
+        def ready_snapshot(pid):
+            p=project(pid,ready=True)
+            revision=p['revision']
+            snap=store().comparison_snapshot(pid,revision)
+            revisions[pid]=revision
+            return p,snap
+        baseline=None
+        if selection.kind=='demo':
+            if selection.current_id is not None or selection.baseline_id is not None:
+                raise ValueError('Invalid demo selection.')
+            root=Path(__file__).resolve().parents[1]/'examples'/'change_guard'
+            baseline=local_snapshot(root/'before','TaskFlow before')
+            current=local_snapshot(root/('fixed' if selection.demo_stage=='repaired' else 'after'),
+                                   'TaskFlow repaired' if selection.demo_stage=='repaired' else 'TaskFlow broken')
+        else:
+            if selection.current_id is None or selection.demo_stage!='broken':
+                raise ValueError('Select a current indexed project.')
+            p,saved=ready_snapshot(selection.current_id)
+            if selection.kind=='working':
+                if selection.baseline_id is not None or p['kind']!='local':
+                    raise ValueError('Working-folder diagnosis requires a local indexed baseline.')
+                baseline=saved
+                _,safe_source=resolve_source('local',p['source'])
+                current=local_snapshot(Path(safe_source),'Current working folder')
+            else:
+                current=saved
+                if selection.baseline_id is not None:
+                    if selection.baseline_id==selection.current_id:
+                        raise ValueError('Select a distinct baseline or no baseline.')
+                    _,baseline=ready_snapshot(selection.baseline_id)
+        return current,baseline,revisions
+
+    def crash_check_revisions(revisions):
+        for pid,revision in revisions.items():
+            if store().revision(pid)!=revision:
+                raise HTTPException(409,'Crash Lens snapshot changed. Prepare again.')
+
+    @app.post('/api/crash-lens/prepare')
+    def crash_prepare(selection: CrashSelection):
+        if not comparison_gate.acquire(blocking=False):
+            raise HTTPException(429,'A local comparison is already running.')
+        try:
+            current,baseline,revisions=crash_snapshots(selection)
+            result=prepared_view(selection,current,baseline)
+            crash_check_revisions(revisions)
+            return result
+        except HTTPException:
+            raise
+        except (ValueError,OSError,RuntimeError,sqlite3.Error,TypeError,KeyError):
+            raise HTTPException(400,'Crash Lens could not prepare screened source. Check the selection and file access.') from None
+        finally:
+            comparison_gate.release()
+
+    @app.post('/api/crash-lens/analyze')
+    def crash_analyze(r: CrashRequest):
+        if not comparison_gate.acquire(blocking=False):
+            raise HTTPException(429,'A local comparison is already running.')
+        try:
+            current,baseline,revisions=crash_snapshots(r.selection)
+            if prepared_key(r.selection,current,baseline)!=r.prepared_key:
+                raise HTTPException(409,'Crash Lens snapshot changed. Prepare again.')
+            crash_check_revisions(revisions)
+            # Validate trace locations before expensive isolated analysis.
+            view=validate_locations(r,current)
+            # With no selected location, building a whole graph cannot produce
+            # relevant evidence. Skip the worker instead of wasting resources.
+            comparison=compare_changes(baseline,current,after_only=True) if baseline and r.locations else None
+            result=diagnose(r,current,baseline,comparison,current_view=view)
+            crash_check_revisions(revisions)
+            return result
+        except HTTPException:
+            raise
+        except (ValueError,OSError,RuntimeError,sqlite3.Error,TypeError,KeyError):
+            raise HTTPException(400,'Crash Lens analysis failed. Verify selected indexed locations and prepare again.') from None
+        finally:
+            comparison_gate.release()
 
     @app.get('/api/health')
     def health():
@@ -255,6 +434,32 @@ def create_app(db_path: Path | None = None):
         jobs().invalidate(pid)
         store().remove(pid)
         return {'ok': True}
+
+    @app.get('/api/projects/{pid}/atlas')
+    def architecture_atlas(pid: int, revision: str = Query(min_length=1,max_length=64)):
+        # Atlas is explicitly requested, using exactly the captured index.
+        # Share the heavy-worker gate with Change Guard and Crash Lens.
+        if not 1<=pid<=9223372036854775807:
+            raise HTTPException(404,'Project not found.')
+        p=project(pid,ready=True)
+        if p['revision']!=revision:
+            raise HTTPException(409,'Project index changed. Build the atlas again.')
+        if not comparison_gate.acquire(blocking=False):
+            raise HTTPException(429,'Another static analysis is already running.')
+        try:
+            from .atlas import atlas_isolated,markdown_atlas
+            snapshot=store().comparison_snapshot(pid,revision)
+            result=atlas_isolated(snapshot)
+            if store().revision(pid)!=revision:
+                raise HTTPException(409,'Project index changed. Build the atlas again.')
+            result['markdown']=markdown_atlas(result)
+            return result
+        except ValueError as exc:
+            if store().revision(pid)!=revision:
+                raise HTTPException(409,'Project index changed. Build the atlas again.') from None
+            raise HTTPException(400,str(exc)[:280]) from None
+        finally:
+            comparison_gate.release()
 
     @app.get('/api/projects/{pid}/files')
     def files(pid: int):

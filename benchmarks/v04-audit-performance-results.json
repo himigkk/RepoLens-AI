@@ -1,0 +1,265 @@
+{
+  "tested_at_utc": "2027-01-01T22:20:40.157574+00:00",
+  "scope": "Same machine and deterministic synthetic sources; before is the already tested original unpublished v0.4.0 candidate, after is the audited candidate. Medians of three engine runs, nine repeated-frame runs, and sixty parser runs. HTTP stress is a single actual local run. These are not generalized latency or accuracy claims.",
+  "original_candidate_zip_sha256": "dccf9ddbee7f97f6069c6e203853436e907dd164eaa8a1632ff2de7de8e9f5c2",
+  "small_files": {
+    "before": {
+      "engine_source_sha256": {
+        "change_guard.py": "bb98a22a29a544d77e80e09ce91431d82753bf483c849fa66710ca6747049364",
+        "change_graph.py": "f46d81486a064928342a1d0977b667f54ca6857b01ac92328a5a24a01f906959",
+        "crash_lens.py": "aa3428da61051807b6b86fa7084b0f669a13e7249ffe5512b80692ea49643c4d"
+      },
+      "files": 2400,
+      "source_bytes": 176691,
+      "samples": 3,
+      "padding_bytes_per_file": 0,
+      "mixed_comparison_ms": 675.125,
+      "unchanged_comparison_ms": 710.178,
+      "50_frame_correlation_ms": 221.799,
+      "mixed_summary": {
+        "changed_files": 1,
+        "modified": 1,
+        "before_only": 0,
+        "after_only": 0,
+        "changed_symbols": 1,
+        "signature_changes": 1,
+        "route_changes": 0,
+        "contract_mismatches": 1,
+        "impacted_nodes": 8,
+        "test_candidates": 0,
+        "unknown_changed_files": 0,
+        "dynamic_risks": 0,
+        "limited": false
+      },
+      "unchanged_summary": {
+        "changed_files": 0,
+        "modified": 0,
+        "before_only": 0,
+        "after_only": 0,
+        "changed_symbols": 0,
+        "signature_changes": 0,
+        "route_changes": 0,
+        "contract_mismatches": 0,
+        "impacted_nodes": 0,
+        "test_candidates": 0,
+        "unknown_changed_files": 0,
+        "dynamic_risks": 0,
+        "limited": false
+      },
+      "correlation_summary": {
+        "mapped_frames": 50,
+        "unresolved_frames": 0,
+        "contract_candidates": 0,
+        "related_findings": 0,
+        "test_candidates": 0,
+        "limited": false,
+        "unknown_changed_files": null
+      },
+      "large_frame_file_bytes": 440000
+    },
+    "after": {
+      "engine_source_sha256": {
+        "change_guard.py": "38354b632fb5a71cbe5fd2cdeb3d888aafcb410bafa4f6961c62df53c551b417",
+        "change_graph.py": "27e9202d6fd540fa5f43399aebcf86ba88fa2c5e8d22f5116028752b2293cbde",
+        "crash_lens.py": "fb8d3b8b15efac5c30c1513ec1d2f156048962ebd10431fde892cef32055dcb8"
+      },
+      "files": 2400,
+      "source_bytes": 176691,
+      "samples": 3,
+      "padding_bytes_per_file": 0,
+      "mixed_comparison_ms": 347.364,
+      "unchanged_comparison_ms": 192.139,
+      "50_frame_correlation_ms": 3.018,
+      "mixed_summary": {
+        "changed_files": 1,
+        "modified": 1,
+        "before_only": 0,
+        "after_only": 0,
+        "changed_symbols": 1,
+        "signature_changes": 1,
+        "route_changes": 0,
+        "contract_mismatches": 1,
+        "impacted_nodes": 8,
+        "test_candidates": 0,
+        "unknown_changed_files": 0,
+        "dynamic_risks": 0,
+        "limited": false
+      },
+      "unchanged_summary": {
+        "changed_files": 0,
+        "modified": 0,
+        "before_only": 0,
+        "after_only": 0,
+        "changed_symbols": 0,
+        "signature_changes": 0,
+        "route_changes": 0,
+        "contract_mismatches": 0,
+        "impacted_nodes": 0,
+        "test_candidates": 0,
+        "unknown_changed_files": 0,
+        "dynamic_risks": 0,
+        "limited": false
+      },
+      "correlation_summary": {
+        "mapped_frames": 50,
+        "unresolved_frames": 0,
+        "contract_candidates": 0,
+        "related_findings": 0,
+        "test_candidates": 0,
+        "limited": false,
+        "unknown_changed_files": null
+      },
+      "large_frame_file_bytes": 440000
+    }
+  },
+  "padded_files": {
+    "before": {
+      "engine_source_sha256": {
+        "change_guard.py": "bb98a22a29a544d77e80e09ce91431d82753bf483c849fa66710ca6747049364",
+        "change_graph.py": "f46d81486a064928342a1d0977b667f54ca6857b01ac92328a5a24a01f906959",
+        "crash_lens.py": "aa3428da61051807b6b86fa7084b0f669a13e7249ffe5512b80692ea49643c4d"
+      },
+      "files": 2400,
+      "source_bytes": 14495091,
+      "samples": 3,
+      "padding_bytes_per_file": 6000,
+      "mixed_comparison_ms": 1298.42,
+      "unchanged_comparison_ms": 1096.306,
+      "50_frame_correlation_ms": 208.909,
+      "mixed_summary": {
+        "changed_files": 1,
+        "modified": 1,
+        "before_only": 0,
+        "after_only": 0,
+        "changed_symbols": 1,
+        "signature_changes": 1,
+        "route_changes": 0,
+        "contract_mismatches": 1,
+        "impacted_nodes": 8,
+        "test_candidates": 0,
+        "unknown_changed_files": 0,
+        "dynamic_risks": 0,
+        "limited": false
+      },
+      "unchanged_summary": {
+        "changed_files": 0,
+        "modified": 0,
+        "before_only": 0,
+        "after_only": 0,
+        "changed_symbols": 0,
+        "signature_changes": 0,
+        "route_changes": 0,
+        "contract_mismatches": 0,
+        "impacted_nodes": 0,
+        "test_candidates": 0,
+        "unknown_changed_files": 0,
+        "dynamic_risks": 0,
+        "limited": false
+      },
+      "correlation_summary": {
+        "mapped_frames": 50,
+        "unresolved_frames": 0,
+        "contract_candidates": 0,
+        "related_findings": 0,
+        "test_candidates": 0,
+        "limited": false,
+        "unknown_changed_files": null
+      },
+      "large_frame_file_bytes": 440000
+    },
+    "after": {
+      "engine_source_sha256": {
+        "change_guard.py": "38354b632fb5a71cbe5fd2cdeb3d888aafcb410bafa4f6961c62df53c551b417",
+        "change_graph.py": "27e9202d6fd540fa5f43399aebcf86ba88fa2c5e8d22f5116028752b2293cbde",
+        "crash_lens.py": "fb8d3b8b15efac5c30c1513ec1d2f156048962ebd10431fde892cef32055dcb8"
+      },
+      "files": 2400,
+      "source_bytes": 14495091,
+      "samples": 3,
+      "padding_bytes_per_file": 6000,
+      "mixed_comparison_ms": 671.157,
+      "unchanged_comparison_ms": 342.266,
+      "50_frame_correlation_ms": 2.911,
+      "mixed_summary": {
+        "changed_files": 1,
+        "modified": 1,
+        "before_only": 0,
+        "after_only": 0,
+        "changed_symbols": 1,
+        "signature_changes": 1,
+        "route_changes": 0,
+        "contract_mismatches": 1,
+        "impacted_nodes": 8,
+        "test_candidates": 0,
+        "unknown_changed_files": 0,
+        "dynamic_risks": 0,
+        "limited": false
+      },
+      "unchanged_summary": {
+        "changed_files": 0,
+        "modified": 0,
+        "before_only": 0,
+        "after_only": 0,
+        "changed_symbols": 0,
+        "signature_changes": 0,
+        "route_changes": 0,
+        "contract_mismatches": 0,
+        "impacted_nodes": 0,
+        "test_candidates": 0,
+        "unknown_changed_files": 0,
+        "dynamic_risks": 0,
+        "limited": false
+      },
+      "correlation_summary": {
+        "mapped_frames": 50,
+        "unresolved_frames": 0,
+        "contract_candidates": 0,
+        "related_findings": 0,
+        "test_candidates": 0,
+        "limited": false,
+        "unknown_changed_files": null
+      },
+      "large_frame_file_bytes": 440000
+    }
+  },
+  "trace_parser": {
+    "before": {
+      "files": 2500,
+      "frames": 50,
+      "samples": 60,
+      "unique_ms": 7.724,
+      "ambiguous_ms": 14.696
+    },
+    "after": {
+      "files": 2500,
+      "frames": 50,
+      "samples": 60,
+      "unique_ms": 3.066,
+      "ambiguous_ms": 2.294
+    }
+  },
+  "local_api_stress": {
+    "tested_at_utc": "2027-01-01T22:20:40.062699+00:00",
+    "scope": "Actual local API, disposable generated code, no inference or source execution.",
+    "files": 2400,
+    "source_bytes": 14563491,
+    "preview_seconds": 1.878,
+    "import_seconds": 2.043,
+    "prepare_seconds": 1.846,
+    "analyze_seconds": 3.088,
+    "empty_analysis_seconds": 1.873,
+    "stale_rejection_seconds": 1.889,
+    "health_seconds": 0.001,
+    "revision_preserved": true,
+    "summary": {
+      "mapped_frames": 1,
+      "unresolved_frames": 0,
+      "contract_candidates": 1,
+      "related_findings": 2,
+      "test_candidates": 0,
+      "limited": false,
+      "unknown_changed_files": 0
+    },
+    "stale_status": 409
+  }
+}

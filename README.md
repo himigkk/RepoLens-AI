@@ -1,15 +1,107 @@
 # RepoLens AI
 
-**Understand the code. Verify the answer. Keep it local.** · v0.2.1
+**Understand code. Trace changes. Investigate crashes. Keep the evidence local.** · v0.6.0
 
-[Русская документация](README.ru.md) · [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md) · [Migration](docs/MIGRATION.md) · [Roadmap](ROADMAP.md) · [Maintainer workflow](docs/MAINTAINERS.md) · [Try it & give feedback](docs/TESTER_GUIDE.md)
+[Get the release ZIP](https://github.com/himigkk/RepoLens-AI/releases) · [Try the offline walkthrough](docs/demo/README.md) · [Русская документация](README.ru.md) · [Change Guard](docs/CHANGE_GUARD.md) · [Crash Lens](docs/CRASH_LENS.md) · [Review Gate](docs/REVIEW_GATE.md) · [Architecture Atlas](docs/ATLAS.md) · [Give test feedback](docs/TESTER_GUIDE.md)
 
-RepoLens AI is a local-first, open-source repository exploration workbench with FastAPI, SQLite FTS5, React, TypeScript and Tailwind CSS. Inspect evidence from your code before trusting an AI answer. No paid API or account is required by RepoLens.
+RepoLens AI is a free, MIT-licensed local workbench for reviewing changes and understanding unfamiliar repositories. Follow source-linked dependency paths, identify supported call-binding regressions, shortlist tests and inspect precisely what evidence is supplied to optional local AI chat. RepoLens needs no paid API or account; static comparison does not require an AI model.
 
+**Start with one concrete question:** a developer added a required function parameter. Which callers and tests might be affected? Try the two reproducible demo comparisons (broken and repaired), before using your own code.
 
-![RepoLens AI verified demo workspace](docs/screenshots/evidence-chat.png)
+## New: Architecture Atlas
 
-*Actual local Qwen2.5-Coder-0.5B answer on the bundled demo with the linked source range. One verified example, not a guarantee of other answers.*
+**Start understanding a repository without asking a model to guess.** Open
+an indexed repository, select **Atlas**, and explicitly build a source-linked
+map. Explore files with many incoming static references, conventional filename
+landmarks, incoming/outgoing dependencies, and strongly connected import
+groups. Inspect the exact source line behind each relationship; static and
+candidate references are distinct. These are review clues, not certainty about
+runtime behavior or a proof that a file is unused.
+
+![Actual Architecture Atlas](docs/screenshots/atlas.png)
+
+Try the [synthetic architecture example](examples/architecture_atlas/README.md)
+or run the local model-free CLI:
+
+    python -m repolens atlas examples/architecture_atlas --format markdown
+    python -m repolens atlas /path/to/project --format json
+
+The example has 8 parsed supported files, 8 pairs with static references,
+one candidate-only HTTP relationship and one unordered cyclic-import group.
+The Atlas is kept only in the current browser session for its exact indexed
+revision; reindexing requires a new analysis. Export Markdown or JSON with
+relative locations (no source excerpts). [Atlas guide](docs/ATLAS.md).
+
+## Review Gate
+
+**Make reviews repeatable, without cloud AI or a blind merge bot.** Review
+Gate turns an existing Change Guard comparison into a count-only policy
+preview. The standard profile flags supported Python call-binding candidates,
+newly detected Python/JS/TS parser syntax problems and empty snapshots. The
+strict profile also flags unknown impact, analysis limits, changed or uncertain
+exclusion scope and supported code without a current test candidate.
+
+![Actual Review Gate policy preview](docs/screenshots/review-gate.png)
+
+Open **Change Guard → Analyze demo → Review Gate**. Switch policies, follow
+local evidence, or export JSON without source paths, symbol names or
+fingerprints. To use it in CI, run the trusted RepoLens CLI on two prepared
+directories; enforcement is explicitly opt-in:
+
+    python -m repolens gate examples/change_guard/before examples/change_guard/after --format json --enforce
+    python -m repolens gate examples/change_guard/before examples/change_guard/fixed --profile strict --format json --enforce
+
+The first command returns 1 for the bundled candidate; the second returns 0
+because no selected threshold is exceeded. A completed policy evaluation is
+never proof of runtime safety or test coverage. [Review Gate guide](docs/REVIEW_GATE.md).
+
+## Crash Lens
+
+**From a stack trace to a source-linked investigation.** Paste a standard
+Python traceback or Node/V8 stack. RepoLens parses the raw text in the browser,
+discards absolute log paths and free-form error messages, and previews candidate
+locations in a screened snapshot. Select or disambiguate the paths, then
+correlate them with Change Guard's recent static changes, supported Python
+call-binding mismatches and related candidate tests. No AI model is required,
+and the repository is never executed by the analyzer.
+
+![Actual Crash Lens investigation](docs/screenshots/crash-lens-result.png)
+
+Try **Crash Lens → Analyze crash demo**, inspect the caller at `service.py:4`
+and the new declaration at `store.py:1`, then **Compare demo repair**. The
+same baseline and trace location give a 1 → 0 supported call-binding candidate
+count. This is not a proof of runtime success; independently rerun your own
+scenario. A metadata-only report can include your voluntarily imported local
+JUnit counts and optional snapshot statement, not raw logs or source excerpts.
+Use [the Crash Lens guide](docs/CRASH_LENS.md) for all modes and limits.
+
+## Change Guard
+
+**What could this change break?** Compare a working folder against an
+indexed baseline, two snapshots or local directories, two pinned public
+GitHub commits, or a public PR (merge-base → head). Change Guard builds a
+bounded source-linked static impact graph, finds supported Python call
+binding regressions, highlights changed declaration/route shapes, suggests
+test candidates and produces a Markdown change passport. It works without
+an AI model and never executes the analyzed code. Static parsing runs in a bounded isolated worker to protect the long-lived app from parser failure.
+
+![Actual Change Guard demo](docs/screenshots/change-guard-map.png)
+
+*Screenshot of the actual bundled before/after analysis: a required argument
+was added, the unchanged caller was flagged, and paths were found to the
+API, TypeScript caller and candidate tests.*
+
+Click **Change Guard → Try Change Guard demo → Analyze demo**. For head-commit
+public GitHub check metadata opt in explicitly, or import user-provided JUnit
+XML locally in your browser. The report separates these sources from unrun
+suggested tests and unknown impact. See [the full guide](docs/CHANGE_GUARD.md).
+
+    python -m repolens impact ./examples/change_guard/before ./examples/change_guard/after --format markdown
+    python -m repolens impact /path/to/before /path/to/after --format json
+
+## Try without installing
+
+The [offline walkthrough](docs/demo/README.md) contains two real precomputed Change Guard reports from bundled synthetic code. Open either language's HTML in a browser, expand source witnesses and test paths, and compare the regression with its repair. This is a read-only walkthrough, not a live analysis service. No network resources or JavaScript are loaded.
 
 ## What to try
 - Import an absolute local folder or a public GitHub repository; review excluded files first.
@@ -22,13 +114,17 @@ RepoLens AI is a local-first, open-source repository exploration workbench with 
 - Download generated documentation as Markdown. Original repository code is never executed or modified.
 - Switch between English/Russian UI and light/dark themes. Language, theme and last workspace view are remembered locally; source and chat history are not saved to browser storage. Some backend diagnostics and review exports remain English.
 
-For details of verification and limitations, see [verification](docs/VERIFICATION.md).
+For details of verification and limitations, see [verification](docs/VERIFICATION.md) and [the v0.4 pre-release audit](docs/AUDIT_v040.md).
+
+![RepoLens AI verified demo workspace](docs/screenshots/evidence-chat.png)
+
+*Actual local Qwen2.5-Coder-0.5B answer on the bundled demo with the linked source range. One verified example, not a guarantee of other answers.*
 
 ## Quick start
 
 Requirements: Python 3.11+ with SQLite FTS5. For source installations only, Node.js 20.19+ or 22+ and npm. A prebuilt release ZIP includes the UI but not an AI model.
 
-1. Extract the archive, open its folder, and run:
+1. Download the matching prebuilt ZIP from [Releases](https://github.com/himigkk/RepoLens-AI/releases), extract it, open its folder, and run:
    - Windows: double-click **start-windows.cmd**.
    - Linux/macOS: execute **sh start.sh**.
 2. Open **http://127.0.0.1:8765** in your browser.
@@ -93,17 +189,18 @@ If upgrading from v0.1.0, read [Migration](docs/MIGRATION.md): older snapshots h
 
     python -m pip install -r requirements.txt
     python -m unittest discover -s tests -v
+    node --experimental-strip-types --test tests/crash_trace.test.mjs
     cd frontend
     npm ci
     npm run build
 
-For optional browser verification, install requirements-dev.txt and Playwright's Chromium (python -m playwright install chromium), build the frontend, then run python tests/browser_smoke.py, python tests/browser_smoke_v02.py and python tests/browser_smoke_v021.py with no other services occupying the test ports 8765/11434. Browser tests use mock local model endpoints; any real-model verification is separately documented.
+For optional browser verification, install requirements-dev.txt and Playwright's Chromium (python -m playwright install chromium), build the frontend, then run python tests/browser_smoke.py, python tests/browser_smoke_v02.py and python tests/browser_smoke_v021.py and python tests/browser_smoke_v03.py and python tests/browser_smoke_v04.py with no other services occupying the test ports 8765/11434. Browser tests use mock local model endpoints; any real-model verification is separately documented.
 
 Vite development server listens on http://127.0.0.1:5173 and proxies /api to the local FastAPI server. See [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md).
 
 ## Limitations
 
-This is not an autonomous coding agent, a complete static analyzer, a secret-scanning guarantee or a multi-user server. Retrieval can miss relevant evidence, and AI output can be inaccurate even when a citation points to an existing line. The selected files, snippets, context bounds and model capacity determine what is available. Source ranges belong to the indexed snapshot, not an automatically refreshed editor buffer. Vector reuse, full snapshot reindexing, and other constraints are described in [Architecture](docs/ARCHITECTURE.md). The Python symbol finder supports classes and functions only, not a cross-language resolver or call graph. The full dependency graph/Impact Preview and read-only MCP are proposed future work, not claimed as shipped.
+This is not an autonomous coding agent, a complete static analyzer, a secret-scanning guarantee or a multi-user server. Retrieval can miss relevant evidence, and AI output can be inaccurate even when a citation points to an existing line. The selected files, snippets, context bounds and model capacity determine what is available. Source ranges belong to the indexed snapshot, not an automatically refreshed editor buffer. Vector reuse, full snapshot reindexing, and other constraints are described in [Architecture](docs/ARCHITECTURE.md). The Python symbol finder supports classes/functions. Change Guard supports a bounded source-only Python and JavaScript/TypeScript analysis, with candidate route links and explicit limits; it is not a complete cross-language runtime call graph or safe-test-selection engine. Crash Lens supports selected Python and Node/V8 trace locations; path matching is not verified runtime provenance. JavaScript/TypeScript call-binding checks, source maps, moved-line rebasing, full architecture exploration, deeper type resolution and read-only MCP are proposed future work.
 
 ## License
 

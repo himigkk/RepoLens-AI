@@ -1,0 +1,5 @@
+# The synthetic demo reports fingerprint exact screened bytes. Preserve LF in
+# these fixtures on Windows too, so regenerated reports have the same digest.
+/examples/change_guard/** text eol=lf
+/docs/demo/*.html text eol=lf
+/examples/crash_lens/** text eol=lf

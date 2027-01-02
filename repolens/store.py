@@ -184,6 +184,19 @@ class Store:
             row = db.execute('SELECT p.*,COUNT(f.id) AS file_count FROM projects p LEFT JOIN files f ON p.id=f.project_id WHERE p.id=? GROUP BY p.id', (pid,)).fetchone()
             return self._project_dict(row)
 
+    def comparison_snapshot(self, pid: int, expected_revision: str | None = None):
+        """Read a consistent, already screened snapshot. Never consult live paths."""
+        from .change_guard import Snapshot
+        with self.connect() as db:
+            db.execute('BEGIN')
+            row=db.execute('SELECT * FROM projects WHERE id=?',(pid,)).fetchone()
+            if row is None or row['needs_reindex']:
+                raise ValueError('Select a ready indexed snapshot.')
+            if expected_revision is not None and row['revision']!=expected_revision:
+                raise ValueError('Project index changed. Compare again.')
+            files={r['path']:r['content'] for r in db.execute('SELECT path,content FROM files WHERE project_id=? ORDER BY path',(pid,))}
+            return Snapshot(files,row['name'],row['excluded_count'],_json(row['excluded_json'],[]),row['revision'])
+
     def files(self, pid):
         with self.connect() as db:
             return [dict(r) for r in db.execute('SELECT path,lines FROM files WHERE project_id=? ORDER BY path', (pid,))]

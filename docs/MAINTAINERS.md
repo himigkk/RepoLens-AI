@@ -69,8 +69,24 @@ Keep changes focused and reviewable.
 After the frontend production build, run:
 
     python scripts/package_release.py
-    python -m zipfile -t release/RepoLens-AI-v0.2.1.zip
+    python -m zipfile -t release/RepoLens-AI-v0.6.0.zip
 
 The packaging script uses an explicit project allowlist, fixed ZIP timestamps,
 stable member paths and a SHA-256 digest. The archive is not published by the script.
 A different frontend build or changed sources can produce a different digest.
+
+## Review the impact before merging (v0.3)
+
+Open Change Guard, compare a baseline and candidate or a public PR, inspect the candidate graph and any supported binding regressions, manually run tests in an authorized environment, then export a passport. Report unknown dynamic behavior instead of asserting safety. Do not select only suggested tests as a complete merge gate. Optional local JUnit evidence is user-provided, and reported public check results do not prove coverage.
+
+## Crash Lens v0.4
+
+Use the [Crash Lens guide](CRASH_LENS.md) to link sanitized, user-selected stack locations to a screened source snapshot and recent change evidence. Review the report before sharing. Do not copy raw trace text or credentials into Issues/PRs. The app does not execute tests, and an absent static warning is not evidence that a runtime error has disappeared.
+
+## Review Gate v0.5
+
+Run the strict repaired fixture in CI, ensure the broken fixture exits 1 with enforcement, and verify count-only export has no repository names or locations. Standard and strict policy are advisory unless the user opts in to CLI enforcement.
+
+## Architecture Atlas v0.6
+
+Run the Atlas CLI over the synthetic architecture example; verify the eight parsed modules, nine cross-file pairs, one import-cycle group and candidate HTTP source reference. The Atlas UI must keep reports tied to the indexed revision and omit code excerpts from exports.

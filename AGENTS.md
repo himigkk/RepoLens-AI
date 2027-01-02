@@ -17,8 +17,9 @@ The owner and maintainers approve changes and decide what to publish.
 - Python: python -m unittest discover -s tests -v
 - Frontend: cd frontend && npm ci && npm run build
 - For UI changes run python tests/browser_smoke.py, python tests/browser_smoke_v02.py,
-  and python tests/browser_smoke_v021.py from the root after building; install
+  python tests/browser_smoke_v021.py, python tests/browser_smoke_v03.py, and python tests/browser_smoke_v04.py, and python tests/browser_smoke_v05.py, and python tests/browser_smoke_v06.py from the root after building; install
   requirements-dev.txt and Playwright Chromium first. Use free local ports 8765 and 11434.
+- Browser parser unit tests: node --experimental-strip-types --test tests/crash_trace.test.mjs
 - CLI smoke: python -m repolens review demo --format markdown --fail-on error
 - Use temporary databases and synthetic fixtures instead of real user code.
 
@@ -37,3 +38,11 @@ The owner and maintainers approve changes and decide what to publish.
   for new behavior and document unverified platforms/model combinations.
 - Be truthful: never invent metrics, users, security guarantees, benchmark
   results, or project affiliation. Do not publish or tag without approval.
+
+Change Guard uses Python AST and Tree-sitter for JS/TS parsing. Preserve bounded static analysis, separate snapshot revisions, candidate versus resolved syntax labels, no repository execution, and honest unknown-impact/test evidence. Do not claim test coverage or auto-approve merges.
+
+Crash Lens must keep raw trace text browser-only. Send only selected canonical screened locations and bounded frame metadata; never infer or persist the original log path/message, execute repository code or treat missing findings as runtime success. Preserve source revision/digest validation and explicit ambiguity selection.
+
+Review Gate must keep its count-only export schema free of paths, names, fingerprints, raw source and untrusted strings. CLI enforcement is opt-in. Never claim zero signals establish runtime or merge safety.
+
+Atlas must remain model-free and read-only; preserve static/candidate separation, iterative bounded cycle analysis, complete detected counts despite display limits, exact-revision evidence and one-report RAM-only cache. No source excerpts in exports. Literal fetch requests are candidates only; do not infer unknown HTTP methods.

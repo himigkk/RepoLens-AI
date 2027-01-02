@@ -1,0 +1,1451 @@
+{
+  "tested_at_utc": "2027-01-01T20:58:55.367642+00:00",
+  "scope": "Small controlled cases and optionally real public changes, not a standardized benchmark or proof of coverage.",
+  "demo": {
+    "before": {
+      "label": "TaskFlow before",
+      "files": 7,
+      "excluded_count": 0,
+      "fingerprint": "779d12f420e5d018b44d76032ae6d5e5b49b3cbab3c6ac027056acd2ec7f01b0",
+      "revision": null,
+      "commit": null
+    },
+    "after": {
+      "label": "TaskFlow after",
+      "files": 7,
+      "excluded_count": 0,
+      "fingerprint": "82f5d308642eec6b3892358f6cd674c945632b488e260528a3fcdd4bc33db973",
+      "revision": null,
+      "commit": null
+    },
+    "summary": {
+      "changed_files": 1,
+      "modified": 1,
+      "before_only": 0,
+      "after_only": 0,
+      "changed_symbols": 1,
+      "signature_changes": 1,
+      "route_changes": 0,
+      "contract_mismatches": 1,
+      "impacted_nodes": 8,
+      "test_candidates": 2,
+      "unknown_changed_files": 0,
+      "dynamic_risks": 0,
+      "limited": false
+    },
+    "graph": {
+      "before": {
+        "supported_files": 7,
+        "parsed_files": 7,
+        "unsupported_files": 0,
+        "skipped_count": 0,
+        "skipped": [],
+        "unresolved_calls": 5,
+        "unresolved_imports": 1,
+        "nodes": 14,
+        "edges": 14,
+        "limited": false
+      },
+      "after": {
+        "supported_files": 7,
+        "parsed_files": 7,
+        "unsupported_files": 0,
+        "skipped_count": 0,
+        "skipped": [],
+        "unresolved_calls": 5,
+        "unresolved_imports": 1,
+        "nodes": 14,
+        "edges": 14,
+        "limited": false
+      }
+    },
+    "contract_locations": [
+      [
+        "service.py",
+        4
+      ]
+    ],
+    "changed_declarations": [
+      {
+        "path": "store.py",
+        "name": "add_task",
+        "start": 1,
+        "status": "modified",
+        "header_changed": true
+      }
+    ],
+    "test_candidates": [
+      {
+        "path": "tests/test_api.py",
+        "name": "test_create_task",
+        "start": 1,
+        "file_level": false,
+        "confidence": "candidate"
+      },
+      {
+        "path": "frontend/client.test.ts",
+        "name": "test@2",
+        "start": 2,
+        "file_level": false,
+        "confidence": "candidate"
+      }
+    ],
+    "dynamic_risks": [],
+    "ci": {
+      "status": "not requested",
+      "checks": [],
+      "head_sha": null
+    },
+    "analysis_seconds": 0.016
+  },
+  "real_repolens_release_comparison": {
+    "before": {
+      "label": "GitHub before",
+      "files": 42,
+      "excluded_count": 8,
+      "fingerprint": "bb776d95d541e5c20cd20187738f49b6e5812f18d8b63fbd1c6a80dd2ca8aab9",
+      "revision": null,
+      "commit": "be79babf9067d74d034b140b1cab7ddf4c8e91dd"
+    },
+    "after": {
+      "label": "GitHub after",
+      "files": 57,
+      "excluded_count": 9,
+      "fingerprint": "b607dadd7422b90a83d980e91b7919e9e0d5e000771dc40c7561eff8628bed07",
+      "revision": null,
+      "commit": "f735b21c7eb9ac8381a8d54b90ffb7c9735fa8d5"
+    },
+    "summary": {
+      "changed_files": 36,
+      "modified": 21,
+      "before_only": 0,
+      "after_only": 15,
+      "changed_symbols": 101,
+      "signature_changes": 9,
+      "route_changes": 0,
+      "contract_mismatches": 0,
+      "impacted_nodes": 26,
+      "test_candidates": 21,
+      "unknown_changed_files": 19,
+      "dynamic_risks": 1,
+      "limited": true
+    },
+    "graph": {
+      "before": {
+        "supported_files": 20,
+        "parsed_files": 20,
+        "unsupported_files": 22,
+        "skipped_count": 0,
+        "skipped": [],
+        "unresolved_calls": 1543,
+        "unresolved_imports": 148,
+        "nodes": 271,
+        "edges": 594,
+        "limited": false
+      },
+      "after": {
+        "supported_files": 29,
+        "parsed_files": 29,
+        "unsupported_files": 28,
+        "skipped_count": 0,
+        "skipped": [],
+        "unresolved_calls": 2591,
+        "unresolved_imports": 224,
+        "nodes": 351,
+        "edges": 754,
+        "limited": false
+      }
+    },
+    "contract_locations": [],
+    "changed_declarations": [
+      {
+        "path": "frontend/src/Evidence.tsx",
+        "name": "EvidenceList",
+        "start": 30,
+        "status": "modified",
+        "header_changed": false
+      },
+      {
+        "path": "frontend/src/Evidence.tsx",
+        "name": "PrivacyDetails",
+        "start": 13,
+        "status": "modified",
+        "header_changed": false
+      },
+      {
+        "path": "frontend/src/Workspace.tsx",
+        "name": "CopyButton",
+        "start": 59,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "frontend/src/Workspace.tsx",
+        "name": "CopyButton.copy",
+        "start": 63,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "frontend/src/Workspace.tsx",
+        "name": "FileTree",
+        "start": 19,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "frontend/src/Workspace.tsx",
+        "name": "FileTree.render",
+        "start": 28,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "frontend/src/Workspace.tsx",
+        "name": "FileTree.toggle",
+        "start": 27,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "frontend/src/Workspace.tsx",
+        "name": "InlineCitations",
+        "start": 48,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "frontend/src/Workspace.tsx",
+        "name": "SymbolFinder",
+        "start": 39,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "frontend/src/Workspace.tsx",
+        "name": "SymbolFinder.find",
+        "start": 45,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "frontend/src/Workspace.tsx",
+        "name": "SymbolResult",
+        "start": 38,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "frontend/src/Workspace.tsx",
+        "name": "TreeNode",
+        "start": 6,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "frontend/src/Workspace.tsx",
+        "name": "move",
+        "start": 89,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "frontend/src/Workspace.tsx",
+        "name": "splitLines",
+        "start": 69,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "frontend/src/Workspace.tsx",
+        "name": "treeFor",
+        "start": 7,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "frontend/src/api.ts",
+        "name": "ChatEvent",
+        "start": 18,
+        "status": "modified",
+        "header_changed": true
+      },
+      {
+        "path": "frontend/src/api.ts",
+        "name": "ChatResult",
+        "start": 17,
+        "status": "modified",
+        "header_changed": true
+      },
+      {
+        "path": "frontend/src/api.ts",
+        "name": "Project",
+        "start": 9,
+        "status": "modified",
+        "header_changed": true
+      },
+      {
+        "path": "frontend/src/api.ts",
+        "name": "SearchResult",
+        "start": 14,
+        "status": "modified",
+        "header_changed": true
+      },
+      {
+        "path": "frontend/src/api.ts",
+        "name": "chatStream",
+        "start": 47,
+        "status": "modified",
+        "header_changed": false
+      },
+      {
+        "path": "frontend/src/i18n.tsx",
+        "name": "Language",
+        "start": 3,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "frontend/src/i18n.tsx",
+        "name": "useLanguage",
+        "start": 5,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "frontend/src/main.tsx",
+        "name": "App",
+        "start": 28,
+        "status": "modified",
+        "header_changed": false
+      },
+      {
+        "path": "frontend/src/main.tsx",
+        "name": "App.add",
+        "start": 177,
+        "status": "modified",
+        "header_changed": false
+      },
+      {
+        "path": "frontend/src/main.tsx",
+        "name": "App.chooseDetected",
+        "start": 242,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "frontend/src/main.tsx",
+        "name": "App.confirmRefresh",
+        "start": 193,
+        "status": "modified",
+        "header_changed": false
+      },
+      {
+        "path": "frontend/src/main.tsx",
+        "name": "App.detectServers",
+        "start": 236,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "frontend/src/main.tsx",
+        "name": "App.discover",
+        "start": 227,
+        "status": "modified",
+        "header_changed": false
+      },
+      {
+        "path": "frontend/src/main.tsx",
+        "name": "App.escape",
+        "start": 142,
+        "status": "modified",
+        "header_changed": false
+      },
+      {
+        "path": "frontend/src/main.tsx",
+        "name": "App.exportEvidence",
+        "start": 282,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "frontend/src/main.tsx",
+        "name": "App.exportEvidence.span",
+        "start": 285,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "frontend/src/main.tsx",
+        "name": "App.exportReview",
+        "start": 275,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "frontend/src/main.tsx",
+        "name": "App.modelCountLabel",
+        "start": 336,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "frontend/src/main.tsx",
+        "name": "App.open",
+        "start": 221,
+        "status": "modified",
+        "header_changed": true
+      },
+      {
+        "path": "frontend/src/main.tsx",
+        "name": "App.openSettings",
+        "start": 162,
+        "status": "modified",
+        "header_changed": false
+      },
+      {
+        "path": "frontend/src/main.tsx",
+        "name": "App.reloadWorkspace",
+        "start": 205,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "frontend/src/main.tsx",
+        "name": "App.submit",
+        "start": 303,
+        "status": "modified",
+        "header_changed": false
+      },
+      {
+        "path": "frontend/src/main.tsx",
+        "name": "App.trap",
+        "start": 130,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "frontend/src/main.tsx",
+        "name": "Message",
+        "start": 12,
+        "status": "modified",
+        "header_changed": true
+      },
+      {
+        "path": "frontend/src/main.tsx",
+        "name": "Root",
+        "start": 463,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "frontend/src/main.tsx",
+        "name": "Root.toggle",
+        "start": 465,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "frontend/src/main.tsx",
+        "name": "StrategyPill",
+        "start": 26,
+        "status": "modified",
+        "header_changed": false
+      },
+      {
+        "path": "frontend/src/main.tsx",
+        "name": "download",
+        "start": 25,
+        "status": "modified",
+        "header_changed": true
+      },
+      {
+        "path": "repolens/__main__.py",
+        "name": "main",
+        "start": 10,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "repolens/indexer.py",
+        "name": "python_findings",
+        "start": 540,
+        "status": "modified",
+        "header_changed": false
+      },
+      {
+        "path": "repolens/main.py",
+        "name": "ChatRequest",
+        "start": 64,
+        "status": "modified",
+        "header_changed": false
+      },
+      {
+        "path": "repolens/main.py",
+        "name": "create_app",
+        "start": 119,
+        "status": "modified",
+        "header_changed": false
+      },
+      {
+        "path": "repolens/main.py",
+        "name": "create_app.chat",
+        "start": 408,
+        "status": "modified",
+        "header_changed": false
+      },
+      {
+        "path": "repolens/main.py",
+        "name": "create_app.chat_stream",
+        "start": 422,
+        "status": "modified",
+        "header_changed": false
+      },
+      {
+        "path": "repolens/main.py",
+        "name": "create_app.chat_stream.generate",
+        "start": 432,
+        "status": "modified",
+        "header_changed": false
+      },
+      {
+        "path": "repolens/main.py",
+        "name": "create_app.discover_models",
+        "start": 303,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "repolens/main.py",
+        "name": "create_app.export_review",
+        "start": 284,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "repolens/main.py",
+        "name": "create_app.file",
+        "start": 264,
+        "status": "modified",
+        "header_changed": true
+      },
+      {
+        "path": "repolens/main.py",
+        "name": "create_app.prepare_chat",
+        "start": 358,
+        "status": "modified",
+        "header_changed": false
+      },
+      {
+        "path": "repolens/main.py",
+        "name": "create_app.report",
+        "start": 276,
+        "status": "modified",
+        "header_changed": false
+      },
+      {
+        "path": "repolens/main.py",
+        "name": "create_app.resolve_source",
+        "start": 164,
+        "status": "modified",
+        "header_changed": false
+      },
+      {
+        "path": "repolens/main.py",
+        "name": "create_app.symbols",
+        "start": 295,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "repolens/models.py",
+        "name": "discover_local",
+        "start": 81,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "repolens/models.py",
+        "name": "discover_local.probe",
+        "start": 87,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "repolens/models.py",
+        "name": "model_list",
+        "start": 48,
+        "status": "modified",
+        "header_changed": true
+      },
+      {
+        "path": "repolens/review.py",
+        "name": "_code",
+        "start": 40,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "repolens/review.py",
+        "name": "_text",
+        "start": 47,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "repolens/review.py",
+        "name": "markdown_report",
+        "start": 53,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "repolens/review.py",
+        "name": "summarize",
+        "start": 16,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "repolens/store.py",
+        "name": "Store.report",
+        "start": 320,
+        "status": "modified",
+        "header_changed": false
+      },
+      {
+        "path": "repolens/store.py",
+        "name": "Store.symbols",
+        "start": 196,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "scripts/package_release.py",
+        "name": "build",
+        "start": 50,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "scripts/package_release.py",
+        "name": "main",
+        "start": 74,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "scripts/package_release.py",
+        "name": "members",
+        "start": 25,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "tests/browser_smoke_v021.py",
+        "name": "Handler",
+        "start": 20,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "tests/browser_smoke_v021.py",
+        "name": "Handler.do_GET",
+        "start": 32,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "tests/browser_smoke_v021.py",
+        "name": "Handler.do_POST",
+        "start": 39,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "tests/browser_smoke_v021.py",
+        "name": "Handler.log_message",
+        "start": 47,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "tests/browser_smoke_v021.py",
+        "name": "Handler.reply",
+        "start": 24,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "tests/browser_smoke_v021.py",
+        "name": "main",
+        "start": 196,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "tests/browser_smoke_v021.py",
+        "name": "smoke",
+        "start": 51,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "tests/test_packaging_v021.py",
+        "name": "PackagingTests",
+        "start": 9,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "tests/test_packaging_v021.py",
+        "name": "PackagingTests.setUp",
+        "start": 10,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "tests/test_packaging_v021.py",
+        "name": "PackagingTests.tearDown",
+        "start": 28,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "tests/test_packaging_v021.py",
+        "name": "PackagingTests.test_refuse_nonzip_or_missing_ui",
+        "start": 42,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "tests/test_packaging_v021.py",
+        "name": "PackagingTests.test_repeatable_and_allowlisted",
+        "start": 31,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "tests/test_review_v021.py",
+        "name": "ReviewTests",
+        "start": 17,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "tests/test_review_v021.py",
+        "name": "ReviewTests.cli",
+        "start": 30,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "tests/test_review_v021.py",
+        "name": "ReviewTests.setUp",
+        "start": 18,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "tests/test_review_v021.py",
+        "name": "ReviewTests.tearDown",
+        "start": 27,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "tests/test_review_v021.py",
+        "name": "ReviewTests.test_bounded_findings_counts_and_safe_markdown",
+        "start": 59,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "tests/test_review_v021.py",
+        "name": "ReviewTests.test_cli_json_privacy_no_database_or_execution",
+        "start": 34,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "tests/test_review_v021.py",
+        "name": "ReviewTests.test_cli_markdown_exit_policy",
+        "start": 46,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "tests/test_review_v021.py",
+        "name": "ReviewTests.test_snapshot_export_metadata_only_and_rejects_stale",
+        "start": 69,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "tests/test_workspace_v021.py",
+        "name": "WorkspaceTests",
+        "start": 15,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "tests/test_workspace_v021.py",
+        "name": "WorkspaceTests.demo",
+        "start": 26,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "tests/test_workspace_v021.py",
+        "name": "WorkspaceTests.setUp",
+        "start": 16,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "tests/test_workspace_v021.py",
+        "name": "WorkspaceTests.tearDown",
+        "start": 22,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "tests/test_workspace_v021.py",
+        "name": "WorkspaceTests.test_discovery_limits_response_and_validates_ids",
+        "start": 69,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "tests/test_workspace_v021.py",
+        "name": "WorkspaceTests.test_discovery_rejects_wrong_response_and_nonlocal_origin",
+        "start": 60,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "tests/test_workspace_v021.py",
+        "name": "WorkspaceTests.test_explicit_detection_fixed_loopback_get_only",
+        "start": 31,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "tests/test_workspace_v021.py",
+        "name": "WorkspaceTests.test_explicit_detection_fixed_loopback_get_only.factory",
+        "start": 43,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "tests/test_workspace_v021.py",
+        "name": "WorkspaceTests.test_explicit_detection_fixed_loopback_get_only.handler",
+        "start": 34,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "tests/test_workspace_v021.py",
+        "name": "WorkspaceTests.test_stale_evidence_cannot_open_or_reach_model",
+        "start": 110,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "tests/test_workspace_v021.py",
+        "name": "WorkspaceTests.test_symbol_result_limit",
+        "start": 102,
+        "status": "after-only",
+        "header_changed": false
+      },
+      {
+        "path": "tests/test_workspace_v021.py",
+        "name": "WorkspaceTests.test_symbols_exact_snapshot_ranges_and_exclusions",
+        "start": 77,
+        "status": "after-only",
+        "header_changed": false
+      }
+    ],
+    "test_candidates": [
+      {
+        "path": "tests/browser_smoke_v021.py",
+        "name": "<module>",
+        "start": 1,
+        "file_level": true,
+        "confidence": "candidate"
+      },
+      {
+        "path": "tests/test_packaging_v021.py",
+        "name": "PackagingTests.test_refuse_nonzip_or_missing_ui",
+        "start": 42,
+        "file_level": false,
+        "confidence": "candidate"
+      },
+      {
+        "path": "tests/test_packaging_v021.py",
+        "name": "PackagingTests.test_repeatable_and_allowlisted",
+        "start": 31,
+        "file_level": false,
+        "confidence": "candidate"
+      },
+      {
+        "path": "tests/test_review_v021.py",
+        "name": "ReviewTests.test_bounded_findings_counts_and_safe_markdown",
+        "start": 59,
+        "file_level": false,
+        "confidence": "candidate"
+      },
+      {
+        "path": "tests/test_review_v021.py",
+        "name": "ReviewTests.test_cli_json_privacy_no_database_or_execution",
+        "start": 34,
+        "file_level": false,
+        "confidence": "candidate"
+      },
+      {
+        "path": "tests/test_review_v021.py",
+        "name": "ReviewTests.test_cli_markdown_exit_policy",
+        "start": 46,
+        "file_level": false,
+        "confidence": "candidate"
+      },
+      {
+        "path": "tests/test_review_v021.py",
+        "name": "ReviewTests.test_snapshot_export_metadata_only_and_rejects_stale",
+        "start": 69,
+        "file_level": false,
+        "confidence": "candidate"
+      },
+      {
+        "path": "tests/test_workspace_v021.py",
+        "name": "WorkspaceTests.test_discovery_limits_response_and_validates_ids",
+        "start": 69,
+        "file_level": false,
+        "confidence": "candidate"
+      },
+      {
+        "path": "tests/test_workspace_v021.py",
+        "name": "WorkspaceTests.test_discovery_rejects_wrong_response_and_nonlocal_origin",
+        "start": 60,
+        "file_level": false,
+        "confidence": "candidate"
+      },
+      {
+        "path": "tests/test_workspace_v021.py",
+        "name": "WorkspaceTests.test_explicit_detection_fixed_loopback_get_only",
+        "start": 31,
+        "file_level": false,
+        "confidence": "candidate"
+      },
+      {
+        "path": "tests/test_workspace_v021.py",
+        "name": "WorkspaceTests.test_stale_evidence_cannot_open_or_reach_model",
+        "start": 110,
+        "file_level": false,
+        "confidence": "candidate"
+      },
+      {
+        "path": "tests/test_workspace_v021.py",
+        "name": "WorkspaceTests.test_symbol_result_limit",
+        "start": 102,
+        "file_level": false,
+        "confidence": "candidate"
+      },
+      {
+        "path": "tests/test_workspace_v021.py",
+        "name": "WorkspaceTests.test_symbols_exact_snapshot_ranges_and_exclusions",
+        "start": 77,
+        "file_level": false,
+        "confidence": "candidate"
+      },
+      {
+        "path": "tests/test_search_v02.py",
+        "name": "EvidenceSearchV02Tests.test_legacy_credential_shaped_metadata_is_not_exposed",
+        "start": 288,
+        "file_level": false,
+        "confidence": "resolved"
+      },
+      {
+        "path": "tests/test_search_v02.py",
+        "name": "EvidenceSearchV02Tests.test_legacy_migration_requires_privacy_reindex",
+        "start": 260,
+        "file_level": false,
+        "confidence": "resolved"
+      },
+      {
+        "path": "tests/test_search_v02.py",
+        "name": "EvidenceSearchV02Tests.test_embedding_cache_reindex_and_stale_selection",
+        "start": 196,
+        "file_level": false,
+        "confidence": "candidate"
+      },
+      {
+        "path": "tests/test_search_v02.py",
+        "name": "EvidenceSearchV02Tests.test_no_evidence_no_model_request_needed",
+        "start": 250,
+        "file_level": false,
+        "confidence": "candidate"
+      },
+      {
+        "path": "tests/test_search_v02.py",
+        "name": "EvidenceSearchV02Tests.test_preview_stale_check_and_secret_exclusion",
+        "start": 121,
+        "file_level": false,
+        "confidence": "candidate"
+      },
+      {
+        "path": "tests/test_search_v02.py",
+        "name": "EvidenceSearchV02Tests.test_real_loopback_embedding_build_semantic_search_selection_and_stream",
+        "start": 149,
+        "file_level": false,
+        "confidence": "candidate"
+      },
+      {
+        "path": "tests/test_search_v02.py",
+        "name": "EvidenceSearchV02Tests.test_cancel_does_not_store_in_flight_vectors",
+        "start": 223,
+        "file_level": false,
+        "confidence": "candidate"
+      },
+      {
+        "path": "tests/test_search_v02.py",
+        "name": "EvidenceSearchV02Tests.test_zero_vectors_and_outside_endpoints",
+        "start": 238,
+        "file_level": false,
+        "confidence": "candidate"
+      }
+    ],
+    "dynamic_risks": [
+      {
+        "path": "repolens/__main__.py",
+        "line": 41,
+        "side": "after",
+        "kind": "dynamic-call",
+        "message": "Dynamic call inside a changed declaration; static links may miss its targets."
+      }
+    ],
+    "ci": {
+      "status": "reported by GitHub",
+      "checks": [
+        {
+          "name": "backend (ubuntu-latest, 3.11)",
+          "status": "completed",
+          "conclusion": "success",
+          "id": 164730314590,
+          "completed_at": "2027-01-01T20:31:23Z"
+        },
+        {
+          "name": "backend (macos-latest, 3.12)",
+          "status": "completed",
+          "conclusion": "success",
+          "id": 164730314463,
+          "completed_at": "2027-01-01T20:37:05Z"
+        },
+        {
+          "name": "backend (macos-latest, 3.11)",
+          "status": "completed",
+          "conclusion": "success",
+          "id": 164730314445,
+          "completed_at": "2027-01-01T20:37:00Z"
+        },
+        {
+          "name": "backend (ubuntu-latest, 3.12)",
+          "status": "completed",
+          "conclusion": "success",
+          "id": 164730314411,
+          "completed_at": "2027-01-01T20:31:30Z"
+        },
+        {
+          "name": "browser",
+          "status": "completed",
+          "conclusion": "success",
+          "id": 164730314381,
+          "completed_at": "2027-01-01T20:32:09Z"
+        },
+        {
+          "name": "backend (windows-latest, 3.12)",
+          "status": "completed",
+          "conclusion": "success",
+          "id": 164730314366,
+          "completed_at": "2027-01-01T20:31:46Z"
+        },
+        {
+          "name": "backend (windows-latest, 3.11)",
+          "status": "completed",
+          "conclusion": "success",
+          "id": 164730314301,
+          "completed_at": "2027-01-01T20:31:38Z"
+        },
+        {
+          "name": "frontend",
+          "status": "completed",
+          "conclusion": "success",
+          "id": 164730313997,
+          "completed_at": "2027-01-01T20:31:16Z"
+        },
+        {
+          "name": "backend (macos-latest, 3.11)",
+          "status": "completed",
+          "conclusion": "success",
+          "id": 164725776766,
+          "completed_at": "2027-01-01T20:20:12Z"
+        },
+        {
+          "name": "backend (windows-latest, 3.11)",
+          "status": "completed",
+          "conclusion": "success",
+          "id": 164725776566,
+          "completed_at": "2027-01-01T20:20:10Z"
+        },
+        {
+          "name": "backend (windows-latest, 3.12)",
+          "status": "completed",
+          "conclusion": "success",
+          "id": 164725776476,
+          "completed_at": "2027-01-01T20:19:45Z"
+        },
+        {
+          "name": "backend (macos-latest, 3.12)",
+          "status": "completed",
+          "conclusion": "success",
+          "id": 164725776426,
+          "completed_at": "2027-01-01T20:30:17Z"
+        },
+        {
+          "name": "backend (ubuntu-latest, 3.12)",
+          "status": "completed",
+          "conclusion": "success",
+          "id": 164725776422,
+          "completed_at": "2027-01-01T20:19:29Z"
+        },
+        {
+          "name": "browser",
+          "status": "completed",
+          "conclusion": "success",
+          "id": 164725776402,
+          "completed_at": "2027-01-01T20:20:12Z"
+        },
+        {
+          "name": "backend (ubuntu-latest, 3.11)",
+          "status": "completed",
+          "conclusion": "success",
+          "id": 164725776397,
+          "completed_at": "2027-01-01T20:19:31Z"
+        },
+        {
+          "name": "frontend",
+          "status": "completed",
+          "conclusion": "success",
+          "id": 164725776171,
+          "completed_at": "2027-01-01T20:19:31Z"
+        }
+      ],
+      "head_sha": "f735b21c7eb9ac8381a8d54b90ffb7c9735fa8d5",
+      "truncated": false,
+      "note": "Check-run conclusions are reported for the exact head commit; reruns may repeat job names. Not proof of individual test coverage."
+    },
+    "analysis_seconds": 0.603,
+    "context": {
+      "kind": "commits",
+      "repository": "himigkk/RepoLens-AI"
+    },
+    "end_to_end_seconds": 6.586
+  },
+  "controlled_mutation_on_real_source": {
+    "before": {
+      "label": "GitHub after",
+      "files": 57,
+      "excluded_count": 9,
+      "fingerprint": "b607dadd7422b90a83d980e91b7919e9e0d5e000771dc40c7561eff8628bed07",
+      "revision": null,
+      "commit": "f735b21c7eb9ac8381a8d54b90ffb7c9735fa8d5"
+    },
+    "after": {
+      "label": "Counterfactual signature change",
+      "files": 57,
+      "excluded_count": 9,
+      "fingerprint": "6a8a445e9fe258528edcfdef7d3c010a818abc56512b6e8f1b1e4ec9cc59cf2b",
+      "revision": null,
+      "commit": null
+    },
+    "summary": {
+      "changed_files": 1,
+      "modified": 1,
+      "before_only": 0,
+      "after_only": 0,
+      "changed_symbols": 1,
+      "signature_changes": 1,
+      "route_changes": 0,
+      "contract_mismatches": 3,
+      "impacted_nodes": 29,
+      "test_candidates": 13,
+      "unknown_changed_files": 0,
+      "dynamic_risks": 0,
+      "limited": false
+    },
+    "graph": {
+      "before": {
+        "supported_files": 29,
+        "parsed_files": 29,
+        "unsupported_files": 28,
+        "skipped_count": 0,
+        "skipped": [],
+        "unresolved_calls": 2591,
+        "unresolved_imports": 224,
+        "nodes": 351,
+        "edges": 754,
+        "limited": false
+      },
+      "after": {
+        "supported_files": 29,
+        "parsed_files": 29,
+        "unsupported_files": 28,
+        "skipped_count": 0,
+        "skipped": [],
+        "unresolved_calls": 2591,
+        "unresolved_imports": 224,
+        "nodes": 351,
+        "edges": 754,
+        "limited": false
+      }
+    },
+    "contract_locations": [
+      [
+        "repolens/__main__.py",
+        29
+      ],
+      [
+        "repolens/main.py",
+        195
+      ],
+      [
+        "repolens/store.py",
+        157
+      ]
+    ],
+    "changed_declarations": [
+      {
+        "path": "repolens/indexer.py",
+        "name": "bounded",
+        "start": 523,
+        "status": "modified",
+        "header_changed": true
+      }
+    ],
+    "test_candidates": [
+      {
+        "path": "tests/test_review_v021.py",
+        "name": "ReviewTests.test_snapshot_export_metadata_only_and_rejects_stale",
+        "start": 69,
+        "file_level": false,
+        "confidence": "candidate"
+      },
+      {
+        "path": "tests/test_search_v02.py",
+        "name": "EvidenceSearchV02Tests.test_embedding_cache_reindex_and_stale_selection",
+        "start": 196,
+        "file_level": false,
+        "confidence": "candidate"
+      },
+      {
+        "path": "tests/test_search_v02.py",
+        "name": "EvidenceSearchV02Tests.test_legacy_credential_shaped_metadata_is_not_exposed",
+        "start": 288,
+        "file_level": false,
+        "confidence": "candidate"
+      },
+      {
+        "path": "tests/test_search_v02.py",
+        "name": "EvidenceSearchV02Tests.test_legacy_migration_requires_privacy_reindex",
+        "start": 260,
+        "file_level": false,
+        "confidence": "candidate"
+      },
+      {
+        "path": "tests/test_search_v02.py",
+        "name": "EvidenceSearchV02Tests.test_preview_stale_check_and_secret_exclusion",
+        "start": 121,
+        "file_level": false,
+        "confidence": "candidate"
+      },
+      {
+        "path": "tests/test_workspace_v021.py",
+        "name": "WorkspaceTests.test_stale_evidence_cannot_open_or_reach_model",
+        "start": 110,
+        "file_level": false,
+        "confidence": "candidate"
+      },
+      {
+        "path": "tests/test_workspace_v021.py",
+        "name": "WorkspaceTests.test_symbol_result_limit",
+        "start": 102,
+        "file_level": false,
+        "confidence": "candidate"
+      },
+      {
+        "path": "tests/test_workspace_v021.py",
+        "name": "WorkspaceTests.test_symbols_exact_snapshot_ranges_and_exclusions",
+        "start": 77,
+        "file_level": false,
+        "confidence": "candidate"
+      },
+      {
+        "path": "tests/test_search_v02.py",
+        "name": "EvidenceSearchV02Tests.test_cancel_does_not_store_in_flight_vectors",
+        "start": 223,
+        "file_level": false,
+        "confidence": "candidate"
+      },
+      {
+        "path": "tests/test_search_v02.py",
+        "name": "EvidenceSearchV02Tests.test_no_evidence_no_model_request_needed",
+        "start": 250,
+        "file_level": false,
+        "confidence": "candidate"
+      },
+      {
+        "path": "tests/test_search_v02.py",
+        "name": "EvidenceSearchV02Tests.test_real_loopback_embedding_build_semantic_search_selection_and_stream",
+        "start": 149,
+        "file_level": false,
+        "confidence": "candidate"
+      },
+      {
+        "path": "tests/test_search_v02.py",
+        "name": "EvidenceSearchV02Tests.test_zero_vectors_and_outside_endpoints",
+        "start": 238,
+        "file_level": false,
+        "confidence": "candidate"
+      },
+      {
+        "path": "tests/test_workspace_v021.py",
+        "name": "WorkspaceTests.test_explicit_detection_fixed_loopback_get_only",
+        "start": 31,
+        "file_level": false,
+        "confidence": "candidate"
+      }
+    ],
+    "dynamic_risks": [],
+    "ci": {
+      "status": "not requested",
+      "checks": [],
+      "head_sha": null
+    },
+    "analysis_seconds": 0.626,
+    "mutation": "Add one required parameter to bounded(files), do not modify any call site; no code was run.",
+    "hand_checked_plain_call_sites": [
+      [
+        "repolens/__main__.py",
+        29
+      ],
+      [
+        "repolens/main.py",
+        195
+      ],
+      [
+        "repolens/store.py",
+        157
+      ]
+    ],
+    "expected_hits": 3,
+    "expected_total": 3,
+    "unexpected_locations": []
+  },
+  "real_historical_public_pr": {
+    "before": {
+      "label": "GitHub PR merge base",
+      "files": 25,
+      "excluded_count": 16,
+      "fingerprint": "4aefda07d32aee3abcb4487d2e3687ec2bfdbcf23255d1d9d5fe5886d34760ae",
+      "revision": null,
+      "commit": "4dffa1963f896a0a311dec3c14f003a5f382c446"
+    },
+    "after": {
+      "label": "GitHub PR head",
+      "files": 25,
+      "excluded_count": 16,
+      "fingerprint": "4741f27b9a7c998cec7d8c505bb90c99aefc99dc3aa492f4e5f95fb486c76a28",
+      "revision": null,
+      "commit": "4bb03cd6819228f30079885297299fe568a62863"
+    },
+    "summary": {
+      "changed_files": 2,
+      "modified": 2,
+      "before_only": 0,
+      "after_only": 0,
+      "changed_symbols": 1,
+      "signature_changes": 0,
+      "route_changes": 0,
+      "contract_mismatches": 0,
+      "impacted_nodes": 0,
+      "test_candidates": 0,
+      "unknown_changed_files": 2,
+      "dynamic_risks": 1,
+      "limited": true
+    },
+    "graph": {
+      "before": {
+        "supported_files": 11,
+        "parsed_files": 11,
+        "unsupported_files": 14,
+        "skipped_count": 0,
+        "skipped": [],
+        "unresolved_calls": 88,
+        "unresolved_imports": 37,
+        "nodes": 95,
+        "edges": 235,
+        "limited": false
+      },
+      "after": {
+        "supported_files": 11,
+        "parsed_files": 11,
+        "unsupported_files": 14,
+        "skipped_count": 0,
+        "skipped": [],
+        "unresolved_calls": 85,
+        "unresolved_imports": 33,
+        "nodes": 94,
+        "edges": 235,
+        "limited": false
+      }
+    },
+    "contract_locations": [],
+    "changed_declarations": [
+      {
+        "path": "src/itsdangerous/__init__.py",
+        "name": "__getattr__",
+        "start": 24,
+        "status": "before-only",
+        "header_changed": false
+      }
+    ],
+    "test_candidates": [],
+    "dynamic_risks": [
+      {
+        "path": "src/itsdangerous/__init__.py",
+        "line": 24,
+        "side": "before",
+        "kind": "dynamic-hook",
+        "message": "Dynamic export or attribute hook changed. Downstream references may be invisible to static analysis."
+      }
+    ],
+    "ci": {
+      "status": "no matching public checks",
+      "checks": [],
+      "head_sha": "4bb03cd6819228f30079885297299fe568a62863",
+      "truncated": false,
+      "note": "Check-run conclusions are reported for the exact head commit; reruns may repeat job names. Not proof of individual test coverage."
+    },
+    "analysis_seconds": 0.063,
+    "context": {
+      "kind": "pull request",
+      "repository": "pallets/itsdangerous",
+      "number": 406,
+      "base_tip": "4dffa1963f896a0a311dec3c14f003a5f382c446",
+      "merge_base": "4dffa1963f896a0a311dec3c14f003a5f382c446",
+      "head": "4bb03cd6819228f30079885297299fe568a62863"
+    },
+    "end_to_end_seconds": 4.748,
+    "interpretation": "Historical merged PR removes a dynamic module export hook; static impact cannot certify downstream dynamic users. This is a limitation example, not a negative assessment of the PR."
+  }
+}

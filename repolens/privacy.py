@@ -105,13 +105,22 @@ def contains_secret(text: str, path: str = "") -> bool:
     return False
 
 
+# Source locations are displayed, copied and exported. Control characters,
+# Unicode line separators and bidi overrides/marks can visually spoof a path.
+_UNSAFE_PATH_CONTROLS = re.compile(r"[\x00-\x1f\x7f-\x9f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]")
+
+
+def has_unsafe_path_controls(path: str) -> bool:
+    return bool(_UNSAFE_PATH_CONTROLS.search(path))
+
+
 def safe_path_label(path: str) -> str:
     """Mask recognizable token-like names and remove control characters.
 
     This is not a generic filename anonymizer: ordinary relative names are
     shown so the user can understand what the scanner excluded.
     """
-    clean = re.sub(r"[\x00-\x1f\x7f]", "?", path)[:4096]
+    clean = _UNSAFE_PATH_CONTROLS.sub("?", path)[:4096]
     # Also hide values embedded in obvious credential-labelled filenames.
     # Ordinary names (for example credentials.json) stay useful to the user.
     labelled = re.compile(r"(?i)(?:api[_-]?key|password|passwd|passphrase|token|secret|credential)[=_-][^./\s]{6,}")

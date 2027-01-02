@@ -15,6 +15,7 @@ from .privacy import (
     MAX_IGNORE_BYTES,
     compile_ignore,
     contains_secret,
+    has_unsafe_path_controls,
     exclude,
     ignored,
     init_report,
@@ -50,7 +51,7 @@ def _path_problem(name: str, *, is_dir: bool = False) -> str | None:
     if (
         not name or len(name) > 4096 or len(parts) > MAX_DEPTH
         or p.is_absolute() or any(x in {'', '.', '..'} for x in parts)
-        or '\\' in name or re.search(r'[\x00-\x1f\x7f]', name)
+        or '\\' in name or has_unsafe_path_controls(name)
     ):
         return 'blocked-path'
     if any(x.lower() in SKIP_DIRS or x.startswith('.') or SECRET.search(x) for x in parts):
@@ -210,6 +211,8 @@ def local_files(root: Path, report=None):
     # A caller cannot bypass mandatory skips by directly selecting a protected
     # subdirectory as a repository root. Reject broad filesystem roots too.
     protected_roots = SKIP_DIRS | {'.codex', '.docker', '.kube', '.secrets'}
+    if has_unsafe_path_controls(root.as_posix()):
+        raise ValueError('Choose a directory without unsafe path control characters.')
     if root == root.parent or any(
         part.lower() in protected_roots or contains_secret(part)
         for part in root.parts
@@ -322,7 +325,7 @@ def _zip_parts(item: zipfile.ZipInfo) -> list[str] | None:
     # ZIP paths are POSIX, not Windows paths. Reject ambiguous paths before
     # dropping the GitHub-generated root, and also reject NUL truncation.
     original = item.orig_filename
-    if original != item.filename or original.startswith('/') or '\\' in original or re.search(r'[\x00-\x1f\x7f]', original):
+    if original != item.filename or original.startswith('/') or '\\' in original or has_unsafe_path_controls(original):
         return None
     parts = original.rstrip('/').split('/')
     if (

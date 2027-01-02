@@ -1,0 +1,235 @@
+{
+  "version": "0.5.0",
+  "scope": "Measured controlled local synthetic workloads, not a general speed or defect-detection guarantee.",
+  "baseline_archive_sha256": "d63efc554d35fdb326e71c2a9f5a92f12bf2237b34f5f292f069f6fd07bb1ff6",
+  "general_regression_comparison": {
+    "audited_v040": {
+      "engine_source_sha256": {
+        "change_guard.py": "38354b632fb5a71cbe5fd2cdeb3d888aafcb410bafa4f6961c62df53c551b417",
+        "change_graph.py": "27e9202d6fd540fa5f43399aebcf86ba88fa2c5e8d22f5116028752b2293cbde",
+        "crash_lens.py": "fb8d3b8b15efac5c30c1513ec1d2f156048962ebd10431fde892cef32055dcb8"
+      },
+      "files": 2400,
+      "source_bytes": 14495091,
+      "samples": 5,
+      "padding_bytes_per_file": 6000,
+      "mixed_comparison_ms": 696.46,
+      "unchanged_comparison_ms": 347.182,
+      "50_frame_correlation_ms": 2.402,
+      "mixed_summary": {
+        "changed_files": 1,
+        "modified": 1,
+        "before_only": 0,
+        "after_only": 0,
+        "changed_symbols": 1,
+        "signature_changes": 1,
+        "route_changes": 0,
+        "contract_mismatches": 1,
+        "impacted_nodes": 8,
+        "test_candidates": 0,
+        "unknown_changed_files": 0,
+        "dynamic_risks": 0,
+        "limited": false
+      },
+      "unchanged_summary": {
+        "changed_files": 0,
+        "modified": 0,
+        "before_only": 0,
+        "after_only": 0,
+        "changed_symbols": 0,
+        "signature_changes": 0,
+        "route_changes": 0,
+        "contract_mismatches": 0,
+        "impacted_nodes": 0,
+        "test_candidates": 0,
+        "unknown_changed_files": 0,
+        "dynamic_risks": 0,
+        "limited": false
+      },
+      "correlation_summary": {
+        "mapped_frames": 50,
+        "unresolved_frames": 0,
+        "contract_candidates": 0,
+        "related_findings": 0,
+        "test_candidates": 0,
+        "limited": false,
+        "unknown_changed_files": null
+      },
+      "large_frame_file_bytes": 440000
+    },
+    "v050": {
+      "engine_source_sha256": {
+        "change_guard.py": "060f845226053f4e6b61689d1caf19a7f0a9a341d5d9333e4221548f9b08aea9",
+        "change_graph.py": "6dcf9e27a0f20948283d60d9e08bdc9585bb94421b0a3104a1256881949a4f97",
+        "crash_lens.py": "fb8d3b8b15efac5c30c1513ec1d2f156048962ebd10431fde892cef32055dcb8"
+      },
+      "files": 2400,
+      "source_bytes": 14495091,
+      "samples": 5,
+      "padding_bytes_per_file": 6000,
+      "mixed_comparison_ms": 696.934,
+      "unchanged_comparison_ms": 346.75,
+      "50_frame_correlation_ms": 2.655,
+      "mixed_summary": {
+        "changed_files": 1,
+        "changed_code_files": 1,
+        "modified": 1,
+        "before_only": 0,
+        "after_only": 0,
+        "changed_symbols": 1,
+        "signature_changes": 1,
+        "route_changes": 0,
+        "contract_mismatches": 1,
+        "impacted_nodes": 8,
+        "test_candidates": 0,
+        "current_test_candidates": 0,
+        "new_syntax_errors": 0,
+        "scope_changed": false,
+        "scope_uncertain": false,
+        "unknown_changed_files": 0,
+        "dynamic_risks": 0,
+        "limited": false
+      },
+      "unchanged_summary": {
+        "changed_files": 0,
+        "changed_code_files": 0,
+        "modified": 0,
+        "before_only": 0,
+        "after_only": 0,
+        "changed_symbols": 0,
+        "signature_changes": 0,
+        "route_changes": 0,
+        "contract_mismatches": 0,
+        "impacted_nodes": 0,
+        "test_candidates": 0,
+        "current_test_candidates": 0,
+        "new_syntax_errors": 0,
+        "scope_changed": false,
+        "scope_uncertain": false,
+        "unknown_changed_files": 0,
+        "dynamic_risks": 0,
+        "limited": false
+      },
+      "correlation_summary": {
+        "mapped_frames": 50,
+        "unresolved_frames": 0,
+        "contract_candidates": 0,
+        "related_findings": 0,
+        "test_candidates": 0,
+        "limited": false,
+        "unknown_changed_files": null
+      },
+      "large_frame_file_bytes": 440000
+    },
+    "previous_summary_fields_identical": true
+  },
+  "exclusion_lookup_intermediate_pair": {
+    "before_index": {
+      "scope": "synthetic one-sided path comparison; not end-to-end app speed",
+      "changed_files": 2400,
+      "excluded_labels_per_side": 200,
+      "samples_ms": [
+        54.922,
+        55.927,
+        59.33,
+        81.963,
+        57.647,
+        55.697,
+        89.048,
+        51.861,
+        52.776
+      ],
+      "median_ms": 55.927,
+      "result_sha256": "0d81b1f58f0db12296f7142b2173ecaf8e405aa0d20e3157d4c403382f42be2a",
+      "engine_sha256": "85a7c60151422b879785fc2cee29d029ba336999e35de83924e5b41ae2a285c0"
+    },
+    "after_index": {
+      "scope": "synthetic one-sided path comparison; not end-to-end app speed",
+      "changed_files": 2400,
+      "excluded_labels_per_side": 200,
+      "samples_ms": [
+        14.969,
+        16.289,
+        14.446,
+        14.912,
+        15.033,
+        15.19,
+        15.263,
+        15.175,
+        15.034
+      ],
+      "median_ms": 15.034,
+      "result_sha256": "0d81b1f58f0db12296f7142b2173ecaf8e405aa0d20e3157d4c403382f42be2a",
+      "engine_sha256": "060f845226053f4e6b61689d1caf19a7f0a9a341d5d9333e4221548f9b08aea9"
+    },
+    "identical_result_sha256": true
+  },
+  "exclusion_lookup_reproducible_pair": {
+    "linear_reference": {
+      "scope": "synthetic one-sided path comparison; not end-to-end app speed",
+      "changed_files": 2400,
+      "excluded_labels_per_side": 200,
+      "algorithm": "reference-linear",
+      "samples_ms": [
+        45.928,
+        45.866,
+        45.716,
+        48.051,
+        51.189,
+        52.57,
+        54.604,
+        59.849,
+        48.871
+      ],
+      "median_ms": 48.871,
+      "result_sha256": "0d81b1f58f0db12296f7142b2173ecaf8e405aa0d20e3157d4c403382f42be2a",
+      "engine_sha256": "060f845226053f4e6b61689d1caf19a7f0a9a341d5d9333e4221548f9b08aea9"
+    },
+    "prefix_set": {
+      "scope": "synthetic one-sided path comparison; not end-to-end app speed",
+      "changed_files": 2400,
+      "excluded_labels_per_side": 200,
+      "algorithm": "prefix-set",
+      "samples_ms": [
+        15.819,
+        16.004,
+        15.786,
+        16.871,
+        15.401,
+        15.452,
+        15.923,
+        15.579,
+        16.364
+      ],
+      "median_ms": 15.819,
+      "result_sha256": "0d81b1f58f0db12296f7142b2173ecaf8e405aa0d20e3157d4c403382f42be2a",
+      "engine_sha256": "060f845226053f4e6b61689d1caf19a7f0a9a341d5d9333e4221548f9b08aea9"
+    },
+    "identical_result_sha256": true
+  },
+  "actual_local_http_stress": {
+    "tested_at_utc": "2027-01-01T23:21:44.619871+00:00",
+    "scope": "Actual local API, disposable generated code, no inference or source execution.",
+    "files": 2400,
+    "source_bytes": 14563491,
+    "preview_seconds": 1.744,
+    "import_seconds": 2.017,
+    "prepare_seconds": 1.812,
+    "analyze_seconds": 2.977,
+    "empty_analysis_seconds": 1.738,
+    "stale_rejection_seconds": 1.9,
+    "health_seconds": 0.001,
+    "revision_preserved": true,
+    "summary": {
+      "mapped_frames": 1,
+      "unresolved_frames": 0,
+      "contract_candidates": 1,
+      "related_findings": 2,
+      "test_candidates": 0,
+      "limited": false,
+      "unknown_changed_files": 0
+    },
+    "stale_status": 409
+  },
+  "python_311_grammar_files": 42
+}

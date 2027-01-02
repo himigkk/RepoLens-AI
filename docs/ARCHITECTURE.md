@@ -25,3 +25,19 @@ The v0.2.1 workspace builds on the same v0.2 index schema. Python declarations a
 The maintainer CLI uses the read-only, bounded importer and the same deterministic AST review summary as the GUI. It does not create an index, call a model or execute analyzed code. Both review and evidence exports omit raw snippets and excluded paths. UI language strings are separate from source and model output. Default-port discovery is user-initiated and probes two fixed model-list endpoints, not arbitrary services or external hosts.
 
 The public v0.1.0 and v0.2.0 releases remain available.
+
+## Change Guard v0.3
+
+The comparison endpoint and model-free impact CLI share a pure screened-source graph and comparison engine. Inputs are existing revision-checked SQLite snapshots, transient screened local folders, or pinned public GitHub archives. Python AST and Tree-sitter JavaScript/TypeScript parse text only. Declarations and distinct before/after reverse-reference graphs support bounded potential-impact paths; unresolved and dynamic links remain explicit. No Git subprocess, repository code execution, model calls, index writes or PR posting is involved. A spawned RepoLens-only worker isolates static parser failures and enforces a 35-second analysis budget. See [Change Guard](CHANGE_GUARD.md) for precise caveats and resource limits.
+
+## Crash Lens v0.4
+
+The browser-only parser (`frontend/src/crashTrace.ts`) derives candidate relative paths from a screened inventory. It sends no raw trace, absolute input path or free-form message; unresolved frames are counted. The `/api/crash-lens/prepare` endpoint returns only the eligible relative inventory and a token tied to exact snapshot fingerprints/revisions and selection. `analyze` validates ordered frame numbers, exact indexed paths, languages and line bounds, rejects stale prepared keys, and calls the existing isolated Change Guard comparison if a baseline is selected. Correlation is read-only and links only after-side nodes and candidate test paths relevant to the selected locations. The result is bounded; the metadata passport excludes source excerpts and snapshot labels. No graph/trace is persisted or sent to inference services. The same baseline/locations are required to compare candidate counts, and old trace provenance remains unverified.
+
+## Review Gate (v0.5)
+
+The comparison worker classifies newly rejected syntax, unknown changed paths, exclusion-scope differences and current candidate tests. A small pure policy evaluator produces standard and strict count-only reports from the same captured comparison. The API returns both profiles; the UI selects a profile without additional scans. The separate CLI uses the same evaluator on prepared local folders. Nothing is written to the index and no runtime or merge approval is implied.
+
+## Architecture Atlas (v0.6)
+
+An explicit local atlas request captures the immutable screened SQLite snapshot and shares the bounded isolated analysis gate with Change Guard and Crash Lens. CodeGraph edges are aggregated by distinct source/target file; iterative strongly-connected-components analysis considers only resolved internal import references between parsed files. Full counts survive the display cap; bounded source-line witnesses carry static/candidate labels. The UI keeps only one exact-revision report in memory and clears it on a project or revision change. No repository code, network or model calls are needed for Atlas.

@@ -9,3 +9,11 @@ On first use, inspect the import preview, then index a repository. If the projec
 ## Updating v0.2.0 to v0.2.1
 
 The schema and default database path are unchanged. Existing screened snapshots and compatible cached embeddings remain usable; no forced reindex is needed. The UI now leaves previous-message transmission off until explicitly enabled. Reindex manually after source changes.
+
+## From v0.2.1 to v0.3.0
+
+No database migration is needed. The screened snapshot schema stays at v2 and the same default database remains available. Change Guard reads those snapshots and captures working folders in memory; no new persistent source copy is created by comparisons. The installer adds pinned tree-sitter parser dependencies.
+
+## From v0.3.0 to v0.4.0
+
+Crash Lens uses the existing screened index and does not change the SQLite schema. No forced reindex or new third-party dependencies. Raw traces and prepared comparisons are held in browser memory and bounded server request memory, not persisted in the project database. Reindex or prepare a current working folder when files change.

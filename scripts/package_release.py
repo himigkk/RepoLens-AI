@@ -10,14 +10,14 @@ import tempfile
 import zipfile
 
 ROOT_FILES = (
-    '.gitignore', 'AGENTS.md', 'CHANGELOG.md', 'CODE_OF_CONDUCT.md', 'CONTRIBUTING.md',
+    '.gitattributes', '.gitignore', 'AGENTS.md', 'CHANGELOG.md', 'CODE_OF_CONDUCT.md', 'CONTRIBUTING.md',
     'LICENSE', 'README.md', 'README.ru.md', 'ROADMAP.md', 'SECURITY.md', 'SUPPORT.md',
     'VERSION', 'requirements.txt', 'requirements-dev.txt', 'start.sh', 'start-windows.cmd',
 )
-ROOT_DIRS = ('.github', 'benchmarks', 'demo', 'docs', 'repolens', 'scripts', 'tests')
+ROOT_DIRS = ('.github', 'benchmarks', 'demo', 'docs', 'examples', 'repolens', 'scripts', 'tests')
 UI_FILES = ('index.html', 'package.json', 'package-lock.json', 'postcss.config.js',
             'tailwind.config.js', 'tsconfig.json', 'vite.config.ts')
-ALLOWED_SUFFIXES = {'.py', '.md', '.json', '.yaml', '.yml', '.txt', '.ts', '.tsx', '.js',
+ALLOWED_SUFFIXES = {'.py', '.md', '.json', '.yaml', '.yml', '.txt', '.ts', '.tsx', '.js', '.mjs',
                     '.css', '.html', '.png', '.svg', '.webp'}
 SKIP_DIRS = {'.git', '.venv', 'venv', '__pycache__', 'node_modules', '.cache', 'release'}
 
